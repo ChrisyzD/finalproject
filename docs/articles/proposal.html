@@ -72,27 +72,39 @@
     <p>To: BST260 Teaching Team, Fall 2026</p>
 <section class="section level2"><h2 id="overview">Overview<a class="anchor" aria-label="anchor" href="#overview"></a>
 </h2>
-<p>I propose two analyses, each presented as a vignette in this package: one using NHANES and one combining the RAND State Firearm Law Database with CDC firearm mortality data. Both vignettes will document data provenance, give descriptive statistics for the variables of interest, state the investigative objectives, and report findings and limitations.</p>
-</section><section class="section level2"><h2 id="analysis-1-physical-activity-and-systolic-blood-pressure-in-nhanes">Analysis 1: Physical activity and systolic blood pressure in NHANES<a class="anchor" aria-label="anchor" href="#analysis-1-physical-activity-and-systolic-blood-pressure-in-nhanes"></a>
+<p>I propose two analyses, each written up as a vignette in this package. The first uses NHANES; the second combines the RAND State Firearm Law Database with the CDC firearm mortality data. Each vignette will document where the data come from, give descriptive statistics for the variables of interest, state the objective, and report findings and limitations.</p>
+</section><section class="section level2"><h2 id="analysis-1-sleep-duration-and-depressive-symptoms-in-nhanes">Analysis 1: Sleep duration and depressive symptoms in NHANES<a class="anchor" aria-label="anchor" href="#analysis-1-sleep-duration-and-depressive-symptoms-in-nhanes"></a>
 </h2>
-<p><strong>Research question.</strong> Among US adults aged 40 and over, how does leisure-time physical activity relate to systolic blood pressure?</p>
-<p><strong>Unit of analysis and population.</strong> The unit is the individual survey participant. The population is adults aged 40 and over in the <code>NHANES</code> data frame of the NHANES R package (2009-2012 survey cycles). I will use <code>NHANESraw</code> with the survey weights when making population-level statements.</p>
-<p><strong>Exposure.</strong> <code>PhysActive</code> (yes/no participation in moderate or vigorous activity) is the primary exposure, coded as a two-level factor. <code>PhysActiveDays</code> (days per week) is a secondary, ordinal exposure. Participants with a missing exposure will be excluded from the primary analysis; I will tabulate missingness by age, sex and race and compare the complete-case result with a multiple-imputation analysis.</p>
-<p><strong>Outcome.</strong> <code>BPSysAve</code>, the average of the systolic readings, in mm Hg. It is continuous.</p>
-<p><strong>Confounders.</strong> Chosen before looking at the data: age, sex (<code>Gender</code>), race (<code>Race1</code>), BMI, smoking status, education and household income. I will also examine age-by-sex interaction and use splines for the non-linear effects of age and BMI.</p>
-<p><strong>Methods.</strong> Descriptive tables and plots, linear regression with adjustment for the confounders above, and survey-weighted estimates for comparison. Limitations to be discussed include the cross-sectional design, self-reported activity, and the lack of antihypertensive medication information in this extract.</p>
+<p><strong>Research question.</strong> Among US adults, how does usual sleep duration relate to the frequency of depressive symptoms?</p>
+<p><strong>Unit of analysis and population.</strong> The unit is the individual survey participant. The population is adults aged 20 and over in the <code>NHANES</code> data frame of the NHANES R package (2009-2012 cycles). Age 20 is the cutoff because education and marital status are only recorded from that age. For population-level statements I will use <code>NHANESraw</code> with its survey weights and design variables.</p>
+<p><strong>Exposure.</strong> <code>SleepHrsNight</code>, self-reported hours of sleep on a usual weeknight. Because both short and long sleep are plausibly linked to depression, I will code it as three categories (short: under 7 hours; recommended: 7 to 8; long: 9 or more) and also model it as a continuous variable with a spline. <code>SleepTrouble</code> (ever told a doctor about trouble sleeping) is a secondary exposure. Participants missing <code>SleepHrsNight</code> are excluded from the primary analysis. I will tabulate missingness by age, sex and race, and compare the complete-case result with a multiple-imputation analysis.</p>
+<p><strong>Outcome.</strong> <code>Depressed</code>, the self-reported number of days the participant felt down, depressed or hopeless, recorded as None, Several or Most. It is an ordered categorical variable. The primary analysis treats it as binary (any days versus none); an ordinal model using all three levels is a secondary analysis.</p>
+<p><strong>Confounders.</strong> Chosen before looking at the data: age, sex (<code>Gender</code>), race (<code>Race1</code>), education, household income, marital status, BMI, physical activity (<code>PhysActive</code>) and smoking. I will also check whether the association differs by sex.</p>
+<p><strong>Methods.</strong> Descriptive tables and plots, logistic regression adjusted for the confounders above, and survey-weighted estimates for comparison. The main limitation is direction: the data are cross-sectional and disturbed sleep is itself a symptom of depression, so the results describe an association and not an effect of sleep. Others are self-reported sleep, a single-item outcome that is not a clinical diagnosis, and no information on antidepressant or sleep medication in this extract.</p>
 </section><section class="section level2"><h2 id="analysis-2-state-firearm-legislation-and-firearm-mortality">Analysis 2: State firearm legislation and firearm mortality<a class="anchor" aria-label="anchor" href="#analysis-2-state-firearm-legislation-and-firearm-mortality"></a>
 </h2>
 <p><strong>Research question.</strong> Do US states with more restrictive firearm legislation have lower firearm death rates?</p>
-<p><strong>Unit of analysis and population.</strong> The unit is the state-year, for the 50 states and D.C. over the years covered by both datasets.</p>
-<p><strong>Exposure.</strong> From <code>gunleg</code> (RAND State Firearm Law Database) I will construct, for each state and year, the cumulative number of restrictive provisions in effect and the cumulative number of permissive provisions in effect, using the effective dates and the interpretive categories in the data. Provisions with a missing effective date or an unclear restrictive/permissive classification will be reported and excluded from the counts, with a sensitivity analysis that includes them.</p>
-<p><strong>Outcome.</strong> The age-adjusted firearm death rate per 100,000 population from <code>cdcfiremort</code> (CDC NCHS). It is continuous. Homicide rates from <code>cdcmurd</code> will be used as a secondary outcome.</p>
-<p><strong>Confounders.</strong> Census region and division (from <code><a href="https://rdrr.io/r/datasets/state.html" class="external-link">datasets::state.region</a></code> and <code>state.division</code>), calendar year, and state population. A state fixed-effects model will account for time-invariant differences between states.</p>
-<p><strong>Methods.</strong> I will write R functions that turn the legislation records into a tidy state-year table, then use time-series plots, maps, and regression of mortality on the legislation counts with state and year effects. Limitations to be discussed include the ecological design, the crude nature of provision counts, reverse causation (states may legislate in response to rising mortality), and differences in the years covered by the two sources.</p>
+<p><strong>Unit of analysis and population.</strong> The unit is the state-year: the 50 states and D.C. in the 12 years available in <code>cdcfiremort</code> (2005 and 2014-2024), 612 observations in total.</p>
+<p><strong>Exposure.</strong> From <code>gunleg</code> (RAND State Firearm Law Database) I will build, for each state and year, the number of restrictive provisions in effect and the number of permissive provisions in effect. A provision counts from its effective date until its supersession date, using the <code>Effect</code> field for the restrictive/permissive label, so that repealed or replaced provisions are not counted twice. Every record has an effective date, but some are approximate (January 1 used when the month is unknown, 1900 when the year is unknown). These are flagged in <code>Effective.Date.Note</code>; I will report how many there are and repeat the analysis without them. I will also look at counts within law classes (for example background checks and concealed carry) and not only the overall total.</p>
+<p><strong>Outcome.</strong> The firearm death rate per 100,000 population from <code>cdcfiremort</code> (CDC NCHS). It is continuous. Homicide rates from <code>cdcmurd</code> are a secondary outcome; 28 of its state-years have a suppressed rate and will be treated as missing.</p>
+<p><strong>Confounders.</strong> Calendar year and census region and division (from <code><a href="https://rdrr.io/r/datasets/state.html" class="external-link">datasets::state.region</a></code> and <code>state.division</code>). A model with state fixed effects will account for differences between states that do not change over time, such as rurality and gun ownership culture.</p>
+<p><strong>Methods.</strong> I will write R functions that turn the legislation records into a tidy state-year table, then use time-series plots, maps, and regression of the death rate on the legislation counts with state and year effects. Limitations: the design is ecological; a count treats all provisions as equally important; states may legislate in response to rising mortality; and the mortality series has a gap between 2005 and 2014, so there is limited within-state change to learn from.</p>
 </section><section class="section level2"><h2 id="deliverables">Deliverables<a class="anchor" aria-label="anchor" href="#deliverables"></a>
 </h2>
-<p>A valid R package named <code>finalproject</code> with a pkgdown site at <a href="https://chrisyzd.github.io/finalproject" class="uri">https://chrisyzd.github.io/finalproject</a>, containing two analysis vignettes and documented functions for the data preparation steps.</p>
-</section><script id="quarto-html-after-body" type="application/javascript">
+<p>A valid R package named <code>finalproject</code> with a pkgdown site at <a href="https://chrisyzd.github.io/finalproject" class="uri">https://chrisyzd.github.io/finalproject</a>, containing the two analysis vignettes and documented functions for the data preparation steps.</p>
+</section><section class="section level2"><h2 id="ai-use-disclosure">AI use disclosure<a class="anchor" aria-label="anchor" href="#ai-use-disclosure"></a>
+</h2>
+<p>I used an AI tool in planning and writing this proposal.</p>
+<ul>
+<li>
+<strong>Model:</strong> Claude Fable 5.2.</li>
+<li>
+<strong>Prompts:</strong> I shared my own project ideas with AI and asked it to evaluate their feasibility, including whether the proposed research questions were appropriate for the available datasets and course requirements. After reviewing its feedback, I asked AI to rephrase and refine my ideas to make them clearer, more structured, and better aligned with the expectations of the final project proposal.</li>
+<li>
+<strong>Where AI was used:</strong> The AI proposed the candidate research questions I chose from, and it drafted the text of both analysis sections, including the variable coding, the confounder lists and the limitations. It also inspected <code>gunleg</code>, <code>cdcfiremort</code> and <code>cdcmurd</code> to check the years covered and how effective dates are recorded. I selected the topics and the scope, and I reviewed the draft.</li>
+<li>
+<strong>What I learned:</strong> What a proposal needs to specify (question, unit, exposure, outcome, confounders)</li>
+</ul></section><script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
       var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
       var mailtoRegex = new RegExp(/^mailto:/);
@@ -101,7 +113,8 @@
           return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
       }
       // Inspect non-navigation links and adorn them if external
-     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
       for (var i=0; i<links.length; i++) {
         const link = links[i];
         if (!isInternal(link.href)) {
@@ -110,8 +123,69 @@
           if (link.dataset.originalHref !== undefined) {
             link.href = link.dataset.originalHref;
           }
+          if (!link.classList.contains('no-external-icon')) {
+          }
         }
       }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
     function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
       const config = {
         allowHTML: true,
@@ -125,6 +199,7 @@
         interactiveBorder: 10,
         theme: 'light-border',
         placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
       };
       if (contentFn) {
         config.content = contentFn;

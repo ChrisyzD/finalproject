@@ -7,8 +7,8 @@ Authors@R:
            role = c("aut", "cre"),
            email = "yizhedai@hsph.harvard.edu")
 Description: Final project for HSPH BST260, Fall 2026. The package
-    documents two analyses of public health data: physical activity and
-    systolic blood pressure among US adults in NHANES, and state firearm
+    documents two analyses of public health data: sleep duration and
+    depressive symptoms among US adults in NHANES, and state firearm
     legislation in relation to firearm mortality using RAND and CDC data.
     Results are presented as vignettes on a pkgdown site.
 Depends: R (>= 4.3.0)
