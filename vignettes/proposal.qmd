@@ -2,6 +2,7 @@
 title: "Project proposal"
 author: "Yizhe Dai"
 date: 2026-11-19
+bibliography: refs.bib
 ---
 
 To: BST260 Teaching Team, Fall 2026
@@ -13,6 +14,8 @@ I propose two analyses, each written up as a vignette in this package. The first
 # Analysis 1: Sleep duration and depressive symptoms in NHANES
 
 **Research question.** Among US adults, how does usual sleep duration relate to the frequency of depressive symptoms?
+
+**Motivation.** A meta-analysis of seven prospective studies found that both short and long sleep duration were associated with a higher risk of depression in adults, compared with normal sleep duration [@Zhai2015]. In NHANES 2009-2016, short and long sleep were each associated with depression defined by a questionnaire score, and the relation was U-shaped [@Dong2022]. A quantile regression analysis of NHANES and its Korean counterpart reported that the differences in depression score between sleep groups were larger at the upper quantiles of the score [@Pan2024]. These results are why I code sleep duration in three categories and also fit a spline, so that the model does not force a straight-line relation.
 
 **Unit of analysis and population.** The unit is the individual survey participant. The population is adults aged 20 and over in the `NHANES` data frame of the NHANES R package (2009-2012 cycles). Age 20 is the cutoff because education and marital status are only recorded from that age. For population-level statements I will use `NHANESraw` with its survey weights and design variables.
 
@@ -28,9 +31,11 @@ I propose two analyses, each written up as a vignette in this package. The first
 
 **Research question.** Do US states with more restrictive firearm legislation have lower firearm death rates?
 
+**Motivation.** In a study of the 50 states in 2007-2010, states in the highest quartile of a legislative strength score had lower firearm fatality rates than states in the lowest quartile, although the authors note that the design could not establish cause and effect [@Fleegler2013]. A state-level study of 25 firearm laws and 2010 firearm mortality found that the direction of association differed by law: nine were associated with lower mortality, nine with higher mortality, and seven were inconclusive [@Kalesan2016]. A panel study of the 50 states over 1991-2016 with fixed effects found that a few specific laws, such as universal background checks, were associated with lower homicide rates, while most of the laws examined showed no consistent relation [@Siegel2019]. Because the association appears to depend on the type of law, I will examine counts within law classes as well as the overall count, and I will use a state-year panel with state and year effects.
+
 **Unit of analysis and population.** The unit is the state-year: the 50 states and D.C. in the 12 years available in `cdcfiremort` (2005 and 2014-2024), 612 observations in total.
 
-**Exposure.** From `gunleg` (RAND State Firearm Law Database) I will build, for each state and year, the number of restrictive provisions in effect and the number of permissive provisions in effect. A provision counts from its effective date until its supersession date, using the `Effect` field for the restrictive/permissive label, so that repealed or replaced provisions are not counted twice. Every record has an effective date, but some are approximate (January 1 used when the month is unknown, 1900 when the year is unknown). These are flagged in `Effective.Date.Note`; I will report how many there are and repeat the analysis without them. I will also look at counts within law classes (for example background checks and concealed carry) and not only the overall total.
+**Exposure.** From `gunleg` (RAND State Firearm Law Database, documented in @Hoch2026) I will build, for each state and year, the number of restrictive provisions in effect and the number of permissive provisions in effect. A provision counts from its effective date until its supersession date, using the `Effect` field for the restrictive/permissive label, so that repealed or replaced provisions are not counted twice. Every record has an effective date, but some are approximate (January 1 used when the month is unknown, 1900 when the year is unknown). These are flagged in `Effective.Date.Note`; I will report how many there are and repeat the analysis without them. I will also look at counts within law classes (for example background checks and concealed carry) and not only the overall total.
 
 **Outcome.** The firearm death rate per 100,000 population from `cdcfiremort` (CDC NCHS). It is continuous. Homicide rates from `cdcmurd` are a secondary outcome; 28 of its state-years have a suppressed rate and will be treated as missing.
 
@@ -48,5 +53,7 @@ I used an AI tool in planning and writing this proposal.
 
 - **Model:** Claude Fable 5.2.
 - **Prompts:** I shared my own project ideas with AI and asked it to evaluate their feasibility, including whether the proposed research questions were appropriate for the available datasets and course requirements. After reviewing its feedback, I asked AI to rephrase and refine my ideas to make them clearer, more structured, and better aligned with the expectations of the final project proposal.
-- **Where AI was used:** The AI proposed the candidate research questions I chose from, and it drafted the text of both analysis sections, including the variable coding, the confounder lists and the limitations. It also inspected `gunleg`, `cdcfiremort` and `cdcmurd` to check the years covered and how effective dates are recorded. I selected the topics and the scope, and I reviewed the draft.
+- **Where AI was used:** The AI proposed the candidate research questions I chose from, and it drafted the text of both analysis sections, including the variable coding, the confounder lists and the limitations. It also inspected `gunleg`, `cdcfiremort` and `cdcmurd` to check the years covered and how effective dates are recorded. I selected the topics and the scope, and I reviewed the draft. For the revision that added bibliographic references, the AI searched for the motivating papers, checked each one against its PubMed and Crossref records (and the RAND website for the database documentation), and drafted the Motivation paragraphs and `refs.bib`.
 - **What I learned:** What a proposal needs to specify (question, unit, exposure, outcome, confounders)
+
+# References

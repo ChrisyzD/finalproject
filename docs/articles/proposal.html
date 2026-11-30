@@ -76,6 +76,7 @@
 </section><section class="section level2"><h2 id="analysis-1-sleep-duration-and-depressive-symptoms-in-nhanes">Analysis 1: Sleep duration and depressive symptoms in NHANES<a class="anchor" aria-label="anchor" href="#analysis-1-sleep-duration-and-depressive-symptoms-in-nhanes"></a>
 </h2>
 <p><strong>Research question.</strong> Among US adults, how does usual sleep duration relate to the frequency of depressive symptoms?</p>
+<p><strong>Motivation.</strong> A meta-analysis of seven prospective studies found that both short and long sleep duration were associated with a higher risk of depression in adults, compared with normal sleep duration <span class="citation" data-cites="Zhai2015">(<a href="#ref-Zhai2015" role="doc-biblioref">Zhai et al. 2015</a>)</span>. In NHANES 2009-2016, short and long sleep were each associated with depression defined by a questionnaire score, and the relation was U-shaped <span class="citation" data-cites="Dong2022">(<a href="#ref-Dong2022" role="doc-biblioref">Dong et al. 2022</a>)</span>. A quantile regression analysis of NHANES and its Korean counterpart reported that the differences in depression score between sleep groups were larger at the upper quantiles of the score <span class="citation" data-cites="Pan2024">(<a href="#ref-Pan2024" role="doc-biblioref">Pan et al. 2024</a>)</span>. These results are why I code sleep duration in three categories and also fit a spline, so that the model does not force a straight-line relation.</p>
 <p><strong>Unit of analysis and population.</strong> The unit is the individual survey participant. The population is adults aged 20 and over in the <code>NHANES</code> data frame of the NHANES R package (2009-2012 cycles). Age 20 is the cutoff because education and marital status are only recorded from that age. For population-level statements I will use <code>NHANESraw</code> with its survey weights and design variables.</p>
 <p><strong>Exposure.</strong> <code>SleepHrsNight</code>, self-reported hours of sleep on a usual weeknight. Because both short and long sleep are plausibly linked to depression, I will code it as three categories (short: under 7 hours; recommended: 7 to 8; long: 9 or more) and also model it as a continuous variable with a spline. <code>SleepTrouble</code> (ever told a doctor about trouble sleeping) is a secondary exposure. Participants missing <code>SleepHrsNight</code> are excluded from the primary analysis. I will tabulate missingness by age, sex and race, and compare the complete-case result with a multiple-imputation analysis.</p>
 <p><strong>Outcome.</strong> <code>Depressed</code>, the self-reported number of days the participant felt down, depressed or hopeless, recorded as None, Several or Most. It is an ordered categorical variable. The primary analysis treats it as binary (any days versus none); an ordinal model using all three levels is a secondary analysis.</p>
@@ -84,8 +85,9 @@
 </section><section class="section level2"><h2 id="analysis-2-state-firearm-legislation-and-firearm-mortality">Analysis 2: State firearm legislation and firearm mortality<a class="anchor" aria-label="anchor" href="#analysis-2-state-firearm-legislation-and-firearm-mortality"></a>
 </h2>
 <p><strong>Research question.</strong> Do US states with more restrictive firearm legislation have lower firearm death rates?</p>
+<p><strong>Motivation.</strong> In a study of the 50 states in 2007-2010, states in the highest quartile of a legislative strength score had lower firearm fatality rates than states in the lowest quartile, although the authors note that the design could not establish cause and effect <span class="citation" data-cites="Fleegler2013">(<a href="#ref-Fleegler2013" role="doc-biblioref">Fleegler et al. 2013</a>)</span>. A state-level study of 25 firearm laws and 2010 firearm mortality found that the direction of association differed by law: nine were associated with lower mortality, nine with higher mortality, and seven were inconclusive <span class="citation" data-cites="Kalesan2016">(<a href="#ref-Kalesan2016" role="doc-biblioref">Kalesan et al. 2016</a>)</span>. A panel study of the 50 states over 1991-2016 with fixed effects found that a few specific laws, such as universal background checks, were associated with lower homicide rates, while most of the laws examined showed no consistent relation <span class="citation" data-cites="Siegel2019">(<a href="#ref-Siegel2019" role="doc-biblioref">Siegel et al. 2019</a>)</span>. Because the association appears to depend on the type of law, I will examine counts within law classes as well as the overall count, and I will use a state-year panel with state and year effects.</p>
 <p><strong>Unit of analysis and population.</strong> The unit is the state-year: the 50 states and D.C. in the 12 years available in <code>cdcfiremort</code> (2005 and 2014-2024), 612 observations in total.</p>
-<p><strong>Exposure.</strong> From <code>gunleg</code> (RAND State Firearm Law Database) I will build, for each state and year, the number of restrictive provisions in effect and the number of permissive provisions in effect. A provision counts from its effective date until its supersession date, using the <code>Effect</code> field for the restrictive/permissive label, so that repealed or replaced provisions are not counted twice. Every record has an effective date, but some are approximate (January 1 used when the month is unknown, 1900 when the year is unknown). These are flagged in <code>Effective.Date.Note</code>; I will report how many there are and repeat the analysis without them. I will also look at counts within law classes (for example background checks and concealed carry) and not only the overall total.</p>
+<p><strong>Exposure.</strong> From <code>gunleg</code> (RAND State Firearm Law Database, documented in <span class="citation" data-cites="Hoch2026">Hoch et al. (<a href="#ref-Hoch2026" role="doc-biblioref">2026</a>)</span>) I will build, for each state and year, the number of restrictive provisions in effect and the number of permissive provisions in effect. A provision counts from its effective date until its supersession date, using the <code>Effect</code> field for the restrictive/permissive label, so that repealed or replaced provisions are not counted twice. Every record has an effective date, but some are approximate (January 1 used when the month is unknown, 1900 when the year is unknown). These are flagged in <code>Effective.Date.Note</code>; I will report how many there are and repeat the analysis without them. I will also look at counts within law classes (for example background checks and concealed carry) and not only the overall total.</p>
 <p><strong>Outcome.</strong> The firearm death rate per 100,000 population from <code>cdcfiremort</code> (CDC NCHS). It is continuous. Homicide rates from <code>cdcmurd</code> are a secondary outcome; 28 of its state-years have a suppressed rate and will be treated as missing.</p>
 <p><strong>Confounders.</strong> Calendar year and census region and division (from <code><a href="https://rdrr.io/r/datasets/state.html" class="external-link">datasets::state.region</a></code> and <code>state.division</code>). A model with state fixed effects will account for differences between states that do not change over time, such as rurality and gun ownership culture.</p>
 <p><strong>Methods.</strong> I will write R functions that turn the legislation records into a tidy state-year table, then use time-series plots, maps, and regression of the death rate on the legislation counts with state and year effects. Limitations: the design is ecological; a count treats all provisions as equally important; states may legislate in response to rising mortality; and the mortality series has a gap between 2005 and 2014, so there is limited within-state change to learn from.</p>
@@ -101,10 +103,35 @@
 <li>
 <strong>Prompts:</strong> I shared my own project ideas with AI and asked it to evaluate their feasibility, including whether the proposed research questions were appropriate for the available datasets and course requirements. After reviewing its feedback, I asked AI to rephrase and refine my ideas to make them clearer, more structured, and better aligned with the expectations of the final project proposal.</li>
 <li>
-<strong>Where AI was used:</strong> The AI proposed the candidate research questions I chose from, and it drafted the text of both analysis sections, including the variable coding, the confounder lists and the limitations. It also inspected <code>gunleg</code>, <code>cdcfiremort</code> and <code>cdcmurd</code> to check the years covered and how effective dates are recorded. I selected the topics and the scope, and I reviewed the draft.</li>
+<strong>Where AI was used:</strong> The AI proposed the candidate research questions I chose from, and it drafted the text of both analysis sections, including the variable coding, the confounder lists and the limitations. It also inspected <code>gunleg</code>, <code>cdcfiremort</code> and <code>cdcmurd</code> to check the years covered and how effective dates are recorded. I selected the topics and the scope, and I reviewed the draft. For the revision that added bibliographic references, the AI searched for the motivating papers, checked each one against its PubMed and Crossref records (and the RAND website for the database documentation), and drafted the Motivation paragraphs and <code>refs.bib</code>.</li>
 <li>
 <strong>What I learned:</strong> What a proposal needs to specify (question, unit, exposure, outcome, confounders)</li>
-</ul></section><script id="quarto-html-after-body" type="application/javascript">
+</ul></section><section class="section level2"><h2 class="unnumbered" id="references">References<a class="anchor" aria-label="anchor" href="#references"></a>
+</h2>
+<div id="refs" class="references csl-bib-body hanging-indent" role="list">
+<div id="ref-Dong2022" class="csl-entry" role="listitem">
+Dong, Lu, Yongwei Xie, and Xiaohua Zou. 2022. <span>“Association Between Sleep Duration and Depression in <span>US</span> Adults: A Cross-Sectional Study.”</span> <em>Journal of Affective Disorders</em> 296: 183–88. <a href="https://doi.org/10.1016/j.jad.2021.09.075" class="external-link">https://doi.org/10.1016/j.jad.2021.09.075</a>.
+</div>
+<div id="ref-Fleegler2013" class="csl-entry" role="listitem">
+Fleegler, Eric W., Lois K. Lee, Michael C. Monuteaux, David Hemenway, and Rebekah Mannix. 2013. <span>“Firearm Legislation and Firearm-Related Fatalities in the <span>United States</span>.”</span> <em>JAMA Internal Medicine</em> 173 (9): 732–40. <a href="https://doi.org/10.1001/jamainternmed.2013.1286" class="external-link">https://doi.org/10.1001/jamainternmed.2013.1286</a>.
+</div>
+<div id="ref-Hoch2026" class="csl-entry" role="listitem">
+Hoch, Emily, Amy Nabel, Gregory Weider Fauerbach, Andrew R. Morral, Terry L. Schell, and Sierra Smucker. 2026. <em>Development of the <span>RAND</span> State Firearm Law Database and Supporting Materials</em>. Tool TL-A243-2-v4. RAND Corporation. <a href="https://doi.org/10.7249/TLA243-2-v4" class="external-link">https://doi.org/10.7249/TLA243-2-v4</a>.
+</div>
+<div id="ref-Kalesan2016" class="csl-entry" role="listitem">
+Kalesan, Bindu, Matthew E. Mobily, Olivia Keiser, Jeffrey A. Fagan, and Sandro Galea. 2016. <span>“Firearm Legislation and Firearm Mortality in the <span>USA</span>: A Cross-Sectional, State-Level Study.”</span> <em>The Lancet</em> 387 (10030): 1847–55. <a href="https://doi.org/10.1016/S0140-6736(15)01026-0" class="external-link">https://doi.org/10.1016/S0140-6736(15)01026-0</a>.
+</div>
+<div id="ref-Pan2024" class="csl-entry" role="listitem">
+Pan, Lulu, Chen Huang, Yahang Liu, et al. 2024. <span>“Quantile Regression to Explore Association of Sleep Duration with Depression Among Adults in <span>NHANES</span> and <span>KNHANES</span>.”</span> <em>Journal of Affective Disorders</em> 345: 244–51. <a href="https://doi.org/10.1016/j.jad.2023.10.126" class="external-link">https://doi.org/10.1016/j.jad.2023.10.126</a>.
+</div>
+<div id="ref-Siegel2019" class="csl-entry" role="listitem">
+Siegel, Michael, Molly Pahn, Ziming Xuan, Eric Fleegler, and David Hemenway. 2019. <span>“The Impact of State Firearm Laws on Homicide and Suicide Deaths in the <span>USA</span>, 1991–2016: A Panel Study.”</span> <em>Journal of General Internal Medicine</em> 34 (10): 2021–28. <a href="https://doi.org/10.1007/s11606-019-04922-x" class="external-link">https://doi.org/10.1007/s11606-019-04922-x</a>.
+</div>
+<div id="ref-Zhai2015" class="csl-entry" role="listitem">
+Zhai, Long, Hua Zhang, and Dongfeng Zhang. 2015. <span>“Sleep Duration and Depression Among Adults: A Meta-Analysis of Prospective Studies.”</span> <em>Depression and Anxiety</em> 32 (9): 664–70. <a href="https://doi.org/10.1002/da.22386" class="external-link">https://doi.org/10.1002/da.22386</a>.
+</div>
+</div>
+</section><script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
       var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
       var mailtoRegex = new RegExp(/^mailto:/);
@@ -113,8 +140,7 @@
           return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
       }
       // Inspect non-navigation links and adorn them if external
-      window.quartoDecorateExternalLinks = function (root) {
-     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
       for (var i=0; i<links.length; i++) {
         const link = links[i];
         if (!isInternal(link.href)) {
@@ -123,69 +149,8 @@
           if (link.dataset.originalHref !== undefined) {
             link.href = link.dataset.originalHref;
           }
-          if (!link.classList.contains('no-external-icon')) {
-          }
         }
       }
-      };
-      window.quartoDecorateExternalLinks(window.document);
-    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
-    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
-    const hideOnEscAndFocusOut = {
-      name: 'hideOnEscAndFocusOut',
-      defaultValue: true,
-      fn(instance) {
-        const dismiss = () => {
-          // A show scheduled by the trigger delay would otherwise reopen it
-          instance.clearDelayTimeouts();
-          instance.hide();
-        };
-        const onKeyDown = (event) => {
-          if (event.key !== 'Escape') {
-            return;
-          }
-          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
-          // except an open reveal.js slide menu, which Esc should close too.
-          // The menu handles keys only when its keyboard option is on.
-          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
-            window.Reveal.getConfig().menu?.keyboard !== false;
-          if (!menuHandlesEsc) {
-            event.stopPropagation();
-          }
-          if (instance.popper.contains(window.document.activeElement)) {
-            // Disabled while refocusing so the focus trigger does not reopen it
-            instance.disable();
-            instance.reference.focus();
-            instance.enable();
-          }
-          dismiss();
-        };
-        const onFocusOut = (event) => {
-          const target = event.relatedTarget;
-          if (target && !instance.reference.contains(target) &&
-              !instance.popper.contains(target)) {
-            dismiss();
-          }
-        };
-        // On the trigger too: a click trigger (code-annotations: select) has no
-        // blur handling. Attached for the instance's lifetime so leaving the
-        // trigger also cancels a show still pending on the trigger delay.
-        instance.reference.addEventListener('focusout', onFocusOut);
-        return {
-          onShow() {
-            window.document.addEventListener('keydown', onKeyDown, true);
-            instance.popper.addEventListener('focusout', onFocusOut);
-          },
-          onHide() {
-            window.document.removeEventListener('keydown', onKeyDown, true);
-            instance.popper.removeEventListener('focusout', onFocusOut);
-          },
-          onDestroy() {
-            instance.reference.removeEventListener('focusout', onFocusOut);
-          },
-        };
-      },
-    };
     function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
       const config = {
         allowHTML: true,
@@ -199,7 +164,6 @@
         interactiveBorder: 10,
         theme: 'light-border',
         placement: 'bottom-start',
-        plugins: [hideOnEscAndFocusOut],
       };
       if (contentFn) {
         config.content = contentFn;

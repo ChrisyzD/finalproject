@@ -16,6 +16,19 @@ limitations.
 **Research question.** Among US adults, how does usual sleep duration
 relate to the frequency of depressive symptoms?
 
+**Motivation.** A meta-analysis of seven prospective studies found that
+both short and long sleep duration were associated with a higher risk of
+depression in adults, compared with normal sleep duration ([Zhai et al.
+2015](#ref-Zhai2015)). In NHANES 2009-2016, short and long sleep were
+each associated with depression defined by a questionnaire score, and
+the relation was U-shaped ([Dong et al. 2022](#ref-Dong2022)). A
+quantile regression analysis of NHANES and its Korean counterpart
+reported that the differences in depression score between sleep groups
+were larger at the upper quantiles of the score ([Pan et al.
+2024](#ref-Pan2024)). These results are why I code sleep duration in
+three categories and also fit a spline, so that the model does not force
+a straight-line relation.
+
 **Unit of analysis and population.** The unit is the individual survey
 participant. The population is adults aged 20 and over in the `NHANES`
 data frame of the NHANES R package (2009-2012 cycles). Age 20 is the
@@ -58,22 +71,39 @@ this extract.
 **Research question.** Do US states with more restrictive firearm
 legislation have lower firearm death rates?
 
+**Motivation.** In a study of the 50 states in 2007-2010, states in the
+highest quartile of a legislative strength score had lower firearm
+fatality rates than states in the lowest quartile, although the authors
+note that the design could not establish cause and effect ([Fleegler et
+al. 2013](#ref-Fleegler2013)). A state-level study of 25 firearm laws
+and 2010 firearm mortality found that the direction of association
+differed by law: nine were associated with lower mortality, nine with
+higher mortality, and seven were inconclusive ([Kalesan et al.
+2016](#ref-Kalesan2016)). A panel study of the 50 states over 1991-2016
+with fixed effects found that a few specific laws, such as universal
+background checks, were associated with lower homicide rates, while most
+of the laws examined showed no consistent relation ([Siegel et al.
+2019](#ref-Siegel2019)). Because the association appears to depend on
+the type of law, I will examine counts within law classes as well as the
+overall count, and I will use a state-year panel with state and year
+effects.
+
 **Unit of analysis and population.** The unit is the state-year: the 50
 states and D.C. in the 12 years available in `cdcfiremort` (2005 and
 2014-2024), 612 observations in total.
 
-**Exposure.** From `gunleg` (RAND State Firearm Law Database) I will
-build, for each state and year, the number of restrictive provisions in
-effect and the number of permissive provisions in effect. A provision
-counts from its effective date until its supersession date, using the
-`Effect` field for the restrictive/permissive label, so that repealed or
-replaced provisions are not counted twice. Every record has an effective
-date, but some are approximate (January 1 used when the month is
-unknown, 1900 when the year is unknown). These are flagged in
-`Effective.Date.Note`; I will report how many there are and repeat the
-analysis without them. I will also look at counts within law classes
-(for example background checks and concealed carry) and not only the
-overall total.
+**Exposure.** From `gunleg` (RAND State Firearm Law Database, documented
+in Hoch et al. ([2026](#ref-Hoch2026))) I will build, for each state and
+year, the number of restrictive provisions in effect and the number of
+permissive provisions in effect. A provision counts from its effective
+date until its supersession date, using the `Effect` field for the
+restrictive/permissive label, so that repealed or replaced provisions
+are not counted twice. Every record has an effective date, but some are
+approximate (January 1 used when the month is unknown, 1900 when the
+year is unknown). These are flagged in `Effective.Date.Note`; I will
+report how many there are and repeat the analysis without them. I will
+also look at counts within law classes (for example background checks
+and concealed carry) and not only the overall total.
 
 **Outcome.** The firearm death rate per 100,000 population from
 `cdcfiremort` (CDC NCHS). It is continuous. Homicide rates from
@@ -116,6 +146,48 @@ I used an AI tool in planning and writing this proposal.
   sections, including the variable coding, the confounder lists and the
   limitations. It also inspected `gunleg`, `cdcfiremort` and `cdcmurd`
   to check the years covered and how effective dates are recorded. I
-  selected the topics and the scope, and I reviewed the draft.
+  selected the topics and the scope, and I reviewed the draft. For the
+  revision that added bibliographic references, the AI searched for the
+  motivating papers, checked each one against its PubMed and Crossref
+  records (and the RAND website for the database documentation), and
+  drafted the Motivation paragraphs and `refs.bib`.
 - **What I learned:** What a proposal needs to specify (question, unit,
   exposure, outcome, confounders)
+
+## References
+
+Dong, Lu, Yongwei Xie, and Xiaohua Zou. 2022. “Association Between Sleep
+Duration and Depression in US Adults: A Cross-Sectional Study.” *Journal
+of Affective Disorders* 296: 183–88.
+<https://doi.org/10.1016/j.jad.2021.09.075>.
+
+Fleegler, Eric W., Lois K. Lee, Michael C. Monuteaux, David Hemenway,
+and Rebekah Mannix. 2013. “Firearm Legislation and Firearm-Related
+Fatalities in the United States.” *JAMA Internal Medicine* 173 (9):
+732–40. <https://doi.org/10.1001/jamainternmed.2013.1286>.
+
+Hoch, Emily, Amy Nabel, Gregory Weider Fauerbach, Andrew R. Morral,
+Terry L. Schell, and Sierra Smucker. 2026. *Development of the RAND
+State Firearm Law Database and Supporting Materials*. Tool TL-A243-2-v4.
+RAND Corporation. <https://doi.org/10.7249/TLA243-2-v4>.
+
+Kalesan, Bindu, Matthew E. Mobily, Olivia Keiser, Jeffrey A. Fagan, and
+Sandro Galea. 2016. “Firearm Legislation and Firearm Mortality in the
+USA: A Cross-Sectional, State-Level Study.” *The Lancet* 387 (10030):
+1847–55. <https://doi.org/10.1016/S0140-6736(15)01026-0>.
+
+Pan, Lulu, Chen Huang, Yahang Liu, et al. 2024. “Quantile Regression to
+Explore Association of Sleep Duration with Depression Among Adults in
+NHANES and KNHANES.” *Journal of Affective Disorders* 345: 244–51.
+<https://doi.org/10.1016/j.jad.2023.10.126>.
+
+Siegel, Michael, Molly Pahn, Ziming Xuan, Eric Fleegler, and David
+Hemenway. 2019. “The Impact of State Firearm Laws on Homicide and
+Suicide Deaths in the USA, 1991–2016: A Panel Study.” *Journal of
+General Internal Medicine* 34 (10): 2021–28.
+<https://doi.org/10.1007/s11606-019-04922-x>.
+
+Zhai, Long, Hua Zhang, and Dongfeng Zhang. 2015. “Sleep Duration and
+Depression Among Adults: A Meta-Analysis of Prospective Studies.”
+*Depression and Anxiety* 32 (9): 664–70.
+<https://doi.org/10.1002/da.22386>.
