@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">finalproject</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.3</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -18,8 +18,14 @@
       <ul class="navbar-nav me-auto"><li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/instructions.html">Instructions for BST260 projects, 2026</a></li>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Analyses</h6></li>
+    <li><a class="dropdown-item" href="../articles/sleep-depression.html">Sleep duration and depressive symptoms in NHANES</a></li>
+    <li><a class="dropdown-item" href="../articles/firearm-laws.html">State firearm legislation and firearm mortality</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Course documents</h6></li>
     <li><a class="dropdown-item" href="../articles/proposal.html">Project proposal</a></li>
+    <li><a class="dropdown-item" href="../articles/instructions.html">Instructions for BST260 projects, 2026</a></li>
     <li><a class="dropdown-item" href="../articles/stubs.html">Stubs for BST260 projects, 2026</a></li>
   </ul></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
@@ -37,7 +43,67 @@
     </div>
 
     <div class="section level2">
-      <h2 id="all-functions">All functions<a class="anchor" aria-label="anchor" href="#all-functions"></a></h2>
+      <h2 id="firearm-legislation">Firearm legislation<a class="anchor" aria-label="anchor" href="#firearm-legislation"></a></h2>
+
+      <div class="section-desc"><p>Turn the RAND law records into a state-year table.</p></div>
+
+      <dl></dl></div><div class="section level2">
+
+
+
+
+      <dl><dt>
+
+          <code><a href="law_dates.html">law_dates()</a></code>
+
+        </dt>
+        <dd>Add effective and supersession dates to the RAND firearm law records</dd>
+
+        <dt>
+
+          <code><a href="law_counts.html">law_counts()</a></code>
+
+        </dt>
+        <dd>Count firearm law provisions in effect by state and year</dd>
+
+        <dt>
+
+          <code><a href="firearm_panel.html">firearm_panel()</a></code>
+
+        </dt>
+        <dd>Build the state-year analysis table for firearm laws and mortality</dd>
+
+        <dt>
+
+          <code><a href="state_regions.html">state_regions()</a></code>
+
+        </dt>
+        <dd>Census region and division for the 50 states and D.C.</dd>
+      </dl></div><div class="section level2">
+      <h2 id="nhanes">NHANES<a class="anchor" aria-label="anchor" href="#nhanes"></a></h2>
+
+      <div class="section-desc"><p>Derive the variables for the sleep and depression analysis.</p></div>
+
+      <dl></dl></div><div class="section level2">
+
+
+
+
+      <dl><dt>
+
+          <code><a href="sleep_category.html">sleep_category()</a></code>
+
+        </dt>
+        <dd>Code usual sleep duration into three categories</dd>
+
+        <dt>
+
+          <code><a href="nhanes_prepare.html">nhanes_prepare()</a></code>
+
+        </dt>
+        <dd>Derive the analysis variables for the sleep and depression analysis</dd>
+      </dl></div><div class="section level2">
+      <h2 id="reporting">Reporting<a class="anchor" aria-label="anchor" href="#reporting"></a></h2>
 
 
 
@@ -47,6 +113,29 @@
 
 
       <dl><dt>
+
+          <code><a href="coef_table.html">coef_table()</a></code>
+
+        </dt>
+        <dd>Tabulate model coefficients with confidence intervals</dd>
+      </dl></div><div class="section level2">
+      <h2 id="data">Data<a class="anchor" aria-label="anchor" href="#data"></a></h2>
+
+
+
+      <dl></dl></div><div class="section level2">
+
+
+
+
+      <dl><dt>
+
+          <code><a href="gunleg.html">gunleg</a></code>
+
+        </dt>
+        <dd>data from RAND corporation on historical record of state legislatures actions on firearms control</dd>
+
+        <dt>
 
           <code><a href="cdcfiremort.html">cdcfiremort</a></code>
 
@@ -62,19 +151,13 @@
 
         <dt>
 
-          <code><a href="gunleg.html">gunleg</a></code>
-
-        </dt>
-        <dd>data from RAND corporation on historical record of state legislatures actions on firearms control</dd>
-
-        <dt>
-
           <code><a href="waterborne.html">waterborne</a></code>
 
         </dt>
         <dd>data from CDC on waterborne and foodborne illness events</dd>
       </dl></div>
-  </main></div>
+  </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
+    </nav></aside></div>
 
 
     <footer><div class="pkgdown-footer-left">

@@ -1,6 +1,6 @@
 Package: finalproject
 Title: Public Health Data Analyses for BST260 (NHANES and US Firearm Mortality)
-Version: 0.0.3
+Version: 0.1.0
 Authors@R:
     person(given = "Yizhe",
            family = "Dai",
@@ -12,8 +12,9 @@ Description: Final project for HSPH BST260, Fall 2026. The package
     legislation in relation to firearm mortality using RAND and CDC data.
     Results are presented as vignettes on a pkgdown site.
 Depends: R (>= 4.3.0)
+Imports: stats
 Suggests: knitr, testthat, rmarkdown, pkgdown, quarto, NHANES, dplyr,
-    ggplot2
+    ggplot2, tidyr, survey, mice, mitools, sandwich, maps, splines, gridExtra, kableExtra
 License: Artistic-2.0
 VignetteBuilder: quarto
 Encoding: UTF-8

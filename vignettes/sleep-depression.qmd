@@ -1,0 +1,452 @@
+---
+title: "Sleep duration and depressive symptoms in NHANES"
+author: "Yizhe Dai"
+date: 2026-12-10
+bibliography: refs.bib
+vignette: >
+  %\VignetteIndexEntry{Sleep duration and depressive symptoms in NHANES}
+  %\VignetteEngine{quarto::html}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r}
+#| label: setup
+#| include: false
+knitr::opts_chunk$set(message = FALSE, warning = FALSE, fig.width = 7.5,
+                      fig.height = 4.5, dpi = 120)
+# Fixed number of decimals for numbers quoted in the text
+n1 <- function(x) formatC(x, format = "f", digits = 1)
+n2 <- function(x) formatC(x, format = "f", digits = 2)
+pct <- function(x) formatC(100 * x, format = "f", digits = 1)
+big <- function(x) format(x, big.mark = ",")
+```
+
+# Objective
+
+Among US adults, how does usual sleep duration relate to the frequency of depressive symptoms?
+
+The exposure is self-reported hours of sleep on a usual weeknight. The outcome is how often the participant felt down, depressed or hopeless. Both short and long sleep have been linked to depression: in a meta-analysis of prospective studies [@Zhai2015], in NHANES 2009-2016 with a questionnaire-score definition of depression [@Dong2022], and in a quantile regression analysis of NHANES and its Korean counterpart [@Pan2024]. The analysis therefore does not assume a straight-line relation. Sleep is coded in three categories and is also modelled with a spline.
+
+The data are cross-sectional, and disturbed sleep is itself a symptom of depression. The results describe an association in the US adult population. They do not show that changing sleep would change mood.
+
+# Data provenance
+
+```{r}
+#| label: load
+library(finalproject)
+library(NHANES)
+library(survey)
+library(splines)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+
+raw <- nhanes_prepare(NHANESraw)
+```
+
+The data come from the US National Health and Nutrition Examination Survey (NHANES), run by the CDC National Center for Health Statistics. NHANES selects a probability sample of the civilian non-institutionalised US population, interviews participants at home, and examines them in a mobile examination centre (MEC). I use the copy distributed in the `NHANES` R package from CRAN (version `r packageVersion("NHANES")`), which covers the 2009-2010 and 2011-2012 survey cycles. The package was built for teaching and its documentation says it is not suitable for research; the original files are at <https://www.cdc.gov/nchs/nhanes/>.
+
+The package contains two data frames.
+
+- `NHANESraw` has one row for each of the `r big(nrow(NHANESraw))` participants in the two cycles, with the survey weights and design variables.
+- `NHANES` has 10,000 rows resampled from `NHANESraw` to undo the oversampling in the survey design, so that it can be treated, for teaching, as a simple random sample of the US population. It has no weights.
+
+```{r}
+#| label: duplicates
+c(rows = nrow(NHANES), distinct_participants = length(unique(NHANES$ID)))
+```
+
+The same participant can appear several times in `NHANES`. A model fitted to it as if the rows were independent reports standard errors that are too small. The primary analysis therefore uses `NHANESraw` with its weights and design variables, and `NHANES` is used only for a comparison at the end. This is a change from the first version of the proposal.
+
+| Role | Variable | Definition in the NHANES package |
+|---|---|---|
+| Exposure | `SleepHrsNight` | Self-reported hours of sleep usually obtained at night on weekdays or workdays. Ages 16 and over. |
+| Secondary exposure | `SleepTrouble` | Participant has told a doctor or other health professional that they had trouble sleeping. |
+| Outcome | `Depressed` | Self-reported number of days the participant felt down, depressed or hopeless: None, Several, or Most. Ages 18 and over. |
+| Confounders | `Age`, `Gender`, `Race1`, `Education`, `HHIncomeMid`, `MaritalStatus`, `BMI`, `PhysActive`, `Smoke100`, `SmokeNow` | Chosen in the proposal before looking at the data. |
+| Design | `WTMEC2YR`, `SDMVSTRA`, `SDMVPSU` | Examination weight, stratum and primary sampling unit. |
+
+`nhanes_prepare()` in this package derives the analysis variables.
+
+- `sleep_cat`: under 7 hours, 7 to 8 hours (the reference), or 9 hours and over.
+- `any_dep`: 1 if `Depressed` is Several or Most, 0 if None. This is the primary outcome.
+- `smoking`: never, former or current, combining `Smoke100` and `SmokeNow`.
+- `income`: `HHIncomeMid` in four groups.
+- `wt`: `WTMEC2YR` divided by two, because two two-year cycles are combined.
+
+The depression question is asked in the MEC, so the examination weight is the appropriate one.
+
+# Study population
+
+The population is adults aged 20 and over. Age 20 is the cutoff because education and marital status are recorded only from that age.
+
+```{r}
+#| label: population
+confounders <- c("Age", "Gender", "Race1", "Education", "income",
+                 "MaritalStatus", "BMI", "PhysActive", "smoking")
+
+raw$adult <- raw$Age >= 20 & raw$WTMEC2YR > 0
+raw$has_outcome <- raw$adult & !is.na(raw$any_dep)
+raw$has_exposure <- raw$has_outcome & !is.na(raw$SleepHrsNight)
+raw$complete <- raw$has_exposure & complete.cases(raw[confounders])
+
+flow <- c(
+  "All participants, 2009-2012" = nrow(raw),
+  "Aged 20 and over" = sum(raw$Age >= 20),
+  "Examined in the MEC" = sum(raw$adult),
+  "Depression item answered" = sum(raw$has_outcome),
+  "Sleep duration reported" = sum(raw$has_exposure),
+  "All confounders observed (analysis sample)" = sum(raw$complete)
+)
+knitr::kable(data.frame(Step = names(flow), Participants = big(flow)),
+             row.names = FALSE, align = "lr", caption = "Selection of the analysis sample.")
+```
+
+The survey design is declared on all rows and then restricted to the subpopulation. Restricting the data frame first would give wrong standard errors, because the variance calculation needs every sampled unit in each stratum.
+
+```{r}
+#| label: design
+design <- svydesign(id = ~SDMVPSU, strata = ~SDMVSTRA, weights = ~wt,
+                    nest = TRUE, data = raw)
+adults <- subset(design, adult)
+analysis <- subset(design, complete)
+df_design <- degf(analysis)
+```
+
+The design has `r df_design` degrees of freedom (primary sampling units minus strata). Confidence intervals use a t distribution with that many degrees of freedom.
+
+## Missing data
+
+```{r}
+#| label: missing
+adult_rows <- raw[raw$adult, ]
+adult_rows$age_group <- cut(adult_rows$Age, c(19, 39, 59, 80),
+                            labels = c("20-39", "40-59", "60 and over"))
+miss_vars <- c(Depressed = "Depressed", `Sleep duration` = "SleepHrsNight",
+               `Household income` = "income", BMI = "BMI",
+               Education = "Education", `Marital status` = "MaritalStatus",
+               Smoking = "smoking")
+miss <- sapply(miss_vars, function(v) sum(is.na(adult_rows[[v]])))
+knitr::kable(
+  data.frame(Variable = names(miss), Missing = miss,
+             Percent = n1(100 * miss / nrow(adult_rows))),
+  row.names = FALSE, align = "lrr",
+  caption = "Missing values among examined adults aged 20 and over."
+)
+```
+
+```{r}
+#| label: missing-by
+missing_by <- function(group) {
+  adult_rows |>
+    group_by(Characteristic = group, Level = as.character(.data[[group]])) |>
+    summarise(Participants = n(),
+              `Depression item missing (%)` = 100 * mean(is.na(Depressed)),
+              `Any analysis variable missing (%)` = 100 * mean(!complete),
+              .groups = "drop")
+}
+bind_rows(lapply(c("age_group", "Gender", "Race1"), missing_by)) |>
+  knitr::kable(digits = 1, caption = "Unweighted proportion missing, by age, sex and race.")
+```
+
+```{r}
+#| label: missing-numbers
+#| include: false
+p_dep_miss <- mean(is.na(adult_rows$Depressed))
+p_inc_miss <- mean(is.na(adult_rows$income))
+```
+
+Only `r sum(is.na(adult_rows$SleepHrsNight))` examined adults did not report sleep duration. The two variables that cost the most observations are the depression item (`r pct(p_dep_miss)`% missing) and household income (`r pct(p_inc_miss)`%). Missingness is not even across groups. It is higher among women than men, and highest in the "Other" race group. The complete-case analysis is valid only if, given the variables in the model, missingness is unrelated to the outcome. A multiple-imputation analysis below checks how much the result depends on this.
+
+# Descriptive statistics
+
+All estimates in this section are weighted and refer to US adults aged 20 and over in 2009-2012.
+
+```{r}
+#| label: fig-sleep
+#| fig-cap: "Weighted distribution of usual sleep duration (left) and weighted percentage reporting depressed mood on several or more days, by sleep duration (right). Bars and vertical lines are 95% confidence intervals. Durations of 3 hours or less and 11 hours or more are grouped."
+#| fig-height: 3.8
+with_outcome <- subset(design, has_exposure)
+with_outcome <- update(with_outcome,
+                       hours = factor(pmin(pmax(SleepHrsNight, 3), 11)))
+dist <- as.data.frame(svymean(~hours, with_outcome))
+dist$hours <- sub("hours", "", rownames(dist))
+dist$panel <- "Share of adults (%)"
+names(dist)[1:2] <- c("est", "se")
+by_hours <- svyby(~any_dep, ~hours, with_outcome, svymean)
+by_hours <- data.frame(hours = as.character(by_hours$hours),
+                       est = by_hours$any_dep, se = by_hours$se,
+                       panel = "Depressed mood on several or more days (%)")
+bind_rows(dist, by_hours) |>
+  mutate(hours = factor(hours, levels = 3:11,
+                        labels = c("3 or less", 4:10, "11+")),
+         panel = factor(panel, levels = unique(panel))) |>
+  ggplot(aes(hours, 100 * est)) +
+  geom_col(data = ~ subset(.x, panel == levels(panel)[1]), fill = "grey75") +
+  geom_pointrange(aes(ymin = 100 * (est - 1.96 * se),
+                      ymax = 100 * (est + 1.96 * se)), size = 0.3) +
+  facet_wrap(~panel, scales = "free_y") +
+  labs(x = "Usual hours of sleep on a weeknight", y = NULL) +
+  theme_minimal(base_size = 11)
+```
+
+```{r}
+#| label: desc-numbers
+#| include: false
+sleep_share <- svymean(~sleep_cat, adults, na.rm = TRUE)
+dep_share <- svymean(~Depressed, adults, na.rm = TRUE)
+mean_sleep <- svymean(~SleepHrsNight, adults, na.rm = TRUE)
+dep_by_sleep <- svyby(~any_dep, ~sleep_cat, adults, svymean, na.rm = TRUE)
+```
+
+Mean sleep duration was `r n2(coef(mean_sleep))` hours. `r pct(coef(sleep_share)[["sleep_cat<7 h"]])`% of adults reported under 7 hours and `r pct(coef(sleep_share)[["sleep_cat>=9 h"]])`% reported 9 hours or more. `r pct(1 - coef(dep_share)[["DepressedNone"]])`% reported feeling down, depressed or hopeless on several or more days, and `r pct(coef(dep_share)[["DepressedMost"]])`% on most days. The right panel shows the U shape reported in the literature: depressed mood is least common at 7 to 8 hours and more common in both directions, most of all among the few people sleeping 4 hours or less.
+
+```{r}
+#| label: tbl-characteristics
+# Weighted mean (numeric) or percentage (factor level) within each sleep group
+describe <- function(variable, design) {
+  f <- as.formula(paste0("~", variable))
+  est <- svyby(f, ~sleep_cat, design, svymean, na.rm = TRUE)
+  values <- t(as.matrix(est[, seq(2, (ncol(est) + 1) / 2), drop = FALSE]))
+  is_factor <- is.factor(design$variables[[variable]])
+  data.frame(
+    Characteristic = if (is_factor) {
+      paste0(variable, ": ", sub(variable, "", rownames(values), fixed = TRUE), " (%)")
+    } else {
+      paste0(variable, " (mean)")
+    },
+    values * if (is_factor) 100 else 1,
+    check.names = FALSE, row.names = NULL
+  )
+}
+table_one <- bind_rows(lapply(
+  c("Depressed", "SleepTrouble", confounders), describe, design = analysis
+))
+sizes <- table(analysis$variables$sleep_cat)
+names(table_one)[-1] <- sprintf("%s (n = %s)", names(sizes), big(sizes))
+knitr::kable(table_one, digits = 1,
+             caption = "Weighted characteristics of the analysis sample by sleep duration. n is the unweighted number of participants.")
+```
+
+Short sleepers differ from the reference group in ways that also relate to depression: they are more often Black, have lower income, are less often married, and smoke more. Long sleepers are older and less physically active. These differences are the reason for adjusting.
+
+# Findings
+
+## Primary analysis: any depressed days by sleep category
+
+```{r}
+#| label: main
+logit <- function(terms, design, outcome = "any_dep") {
+  svyglm(reformulate(terms, outcome), design = design, family = quasibinomial)
+}
+
+# Odds ratios for the sleep terms of one or more models
+sleep_or <- function(models, df = df_design) {
+  bind_rows(lapply(models, coef_table, pattern = "^sleep_cat|^SleepTrouble",
+                   exponentiate = TRUE, df = df), .id = "Model")
+}
+
+show_or <- function(tab, caption) {
+  tab |>
+    mutate(term = recode(term, "sleep_cat<7 h" = "Under 7 h vs 7-8 h",
+                         "sleep_cat>=9 h" = "9 h or more vs 7-8 h",
+                         "SleepTroubleYes" = "Sleep trouble, yes vs no"),
+           `95% CI` = sprintf("%.2f to %.2f", lower, upper),
+           p = format.pval(p, digits = 2, eps = 0.001)) |>
+    select(Model, Comparison = term, `Odds ratio` = estimate, `95% CI`, p) |>
+    knitr::kable(digits = 2, caption = caption)
+}
+
+fit_crude <- logit("sleep_cat", analysis)
+fit_main <- logit(c("sleep_cat", confounders), analysis)
+main_tab <- sleep_or(list("Unadjusted" = fit_crude, "Adjusted (primary)" = fit_main))
+show_or(main_tab, "Survey-weighted logistic regression of any depressed days on sleep category.")
+```
+
+```{r}
+#| label: main-numbers
+#| include: false
+or_of <- function(tab, model, term) tab[tab$Model == model & tab$term == term, ]
+short <- or_of(main_tab, "Adjusted (primary)", "sleep_cat<7 h")
+long <- or_of(main_tab, "Adjusted (primary)", "sleep_cat>=9 h")
+short0 <- or_of(main_tab, "Unadjusted", "sleep_cat<7 h")
+long0 <- or_of(main_tab, "Unadjusted", "sleep_cat>=9 h")
+p_ref <- dep_by_sleep$any_dep[dep_by_sleep$sleep_cat == "7-8 h"]
+p_short <- dep_by_sleep$any_dep[dep_by_sleep$sleep_cat == "<7 h"]
+p_long <- dep_by_sleep$any_dep[dep_by_sleep$sleep_cat == ">=9 h"]
+```
+
+`r pct(p_ref)`% of adults sleeping 7 to 8 hours reported any depressed days, against `r pct(p_short)`% of those sleeping under 7 hours and `r pct(p_long)`% of those sleeping 9 hours or more.
+
+After adjustment for age, sex, race, education, income, marital status, BMI, physical activity and smoking, the odds of reporting any depressed days were `r n2(short$estimate)` times as high for short sleepers as for the reference group (95% CI `r n2(short$lower)` to `r n2(short$upper)`). For long sleepers the odds ratio was `r n2(long$estimate)` (95% CI `r n2(long$lower)` to `r n2(long$upper)`). Adjustment moved both odds ratios toward 1, from `r n2(short0$estimate)` and `r n2(long0$estimate)`. The association with short sleep is clearly present after adjustment. The estimate for long sleep is in the same direction, and its interval includes 1: only `r pct(coef(sleep_share)[["sleep_cat>=9 h"]])`% of adults are long sleepers, so it is estimated with less precision.
+
+```{r}
+#| label: tbl-full
+coef_table(fit_main, exponentiate = TRUE, df = df_design) |>
+  filter(term != "(Intercept)") |>
+  mutate(`95% CI` = sprintf("%.2f to %.2f", lower, upper)) |>
+  select(Term = term, `Odds ratio` = estimate, `95% CI`) |>
+  knitr::kable(digits = 2, caption = "All coefficients of the primary model. Reference levels: 7-8 h, female, Black, 8th grade, income under $25k, divorced, not physically active, never smoker.")
+```
+
+Among the confounders, current smoking, low household income and female sex are associated with higher odds of depressed mood, and being married and being physically active with lower odds.
+
+## Shape of the relation
+
+```{r}
+#| label: fig-spline
+#| fig-cap: "Adjusted probability of reporting any depressed days by usual sleep duration, from a model with a natural cubic spline (3 degrees of freedom). The curve is for a 45-year-old white married woman with some college education, household income of $55,000 to $100,000, BMI 28, physically active, never smoker. The band is a pointwise 95% confidence interval."
+fit_spline <- logit(c("ns(SleepHrsNight, 3)", confounders), analysis)
+fit_linear <- logit(c("SleepHrsNight", confounders), analysis)
+
+template <- analysis$variables[1, confounders]
+template[] <- list(45, "female", "White", "Some College", "$55k-<100k",
+                   "Married", 28, "Yes", "Never")
+grid <- data.frame(SleepHrsNight = seq(4, 10, by = 0.25), template,
+                   row.names = NULL)
+for (v in confounders) {
+  if (is.factor(raw[[v]])) grid[[v]] <- factor(grid[[v]], levels(raw[[v]]))
+}
+pred <- predict(fit_spline, newdata = grid, type = "link")
+crit <- qt(0.975, df_design)
+grid$fit <- plogis(as.numeric(pred))
+grid$lower <- plogis(as.numeric(pred) - crit * SE(pred))
+grid$upper <- plogis(as.numeric(pred) + crit * SE(pred))
+
+ggplot(grid, aes(SleepHrsNight, 100 * fit)) +
+  geom_ribbon(aes(ymin = 100 * lower, ymax = 100 * upper), fill = "grey80") +
+  geom_line(linewidth = 0.9) +
+  scale_x_continuous(breaks = 4:10) +
+  labs(x = "Usual hours of sleep on a weeknight",
+       y = "Any depressed days (%)") +
+  theme_minimal(base_size = 11)
+```
+
+```{r}
+#| label: spline-numbers
+#| include: false
+test_shape <- anova(fit_linear, fit_spline)
+lowest <- grid$SleepHrsNight[which.min(grid$fit)]
+```
+
+With sleep duration entered as a spline, the adjusted probability of depressed mood is lowest at about `r lowest` hours and rises on both sides. The rise is steeper toward short sleep. The spline fits better than a straight line (Rao-Scott test, p = `r format.pval(test_shape$p, digits = 2, eps = 0.001)`), so a single slope per hour of sleep would misdescribe the relation. The interval is wide above 9 hours, where there are few participants.
+
+## Secondary analyses
+
+```{r}
+#| label: secondary
+fit_ordinal <- svyolr(reformulate(c("sleep_cat", confounders), "Depressed"),
+                      design = analysis)
+fit_trouble <- logit(c("sleep_cat", "SleepTrouble", confounders), analysis)
+by_sex <- lapply(c(Women = "female", Men = "male"), function(g) {
+  logit(c("sleep_cat", setdiff(confounders, "Gender")),
+        subset(analysis, Gender == g))
+})
+fit_interaction <- logit(c("sleep_cat * Gender", confounders), analysis)
+test_sex <- regTermTest(fit_interaction, ~sleep_cat:Gender)
+
+secondary_tab <- sleep_or(c(
+  list("Ordinal outcome (None / Several / Most)" = fit_ordinal,
+       "Adding sleep trouble" = fit_trouble),
+  setNames(by_sex, paste(names(by_sex), "only"))
+))
+show_or(secondary_tab, "Secondary analyses. All models are adjusted for the confounders of the primary model.")
+```
+
+```{r}
+#| label: secondary-numbers
+#| include: false
+ord_short <- or_of(secondary_tab, "Ordinal outcome (None / Several / Most)", "sleep_cat<7 h")
+ord_long <- or_of(secondary_tab, "Ordinal outcome (None / Several / Most)", "sleep_cat>=9 h")
+trouble <- or_of(secondary_tab, "Adding sleep trouble", "SleepTroubleYes")
+short_t <- or_of(secondary_tab, "Adding sleep trouble", "sleep_cat<7 h")
+```
+
+**Ordinal outcome.** A proportional-odds model uses all three levels of `Depressed`. Its odds ratios, `r n2(ord_short$estimate)` for short sleep and `r n2(ord_long$estimate)` for long sleep, are close to those of the binary model, and with the extra information the interval for long sleep (`r n2(ord_long$lower)` to `r n2(ord_long$upper)`) no longer includes 1. Collapsing the outcome to two levels did not create the main result.
+
+**Sleep trouble.** Having told a health professional about trouble sleeping is strongly associated with depressed mood (odds ratio `r n2(trouble$estimate)`, 95% CI `r n2(trouble$lower)` to `r n2(trouble$upper)`). With it in the model the odds ratio for short sleep falls to `r n2(short_t$estimate)`. Part of the association between short sleep and depressed mood is therefore shared with sleep complaints, and part remains.
+
+**Sex.** The odds ratios are similar in women and men, and the test of interaction between sleep category and sex gives p = `r format.pval(test_sex$p, digits = 2)`. There is no evidence that the association differs by sex.
+
+## Multiple imputation
+
+```{r}
+#| label: imputation
+library(mice)
+library(mitools)
+
+impute_vars <- c("SleepHrsNight", "Depressed", "SleepTrouble", "Age", "Gender",
+                 "Race1", "Education", "HHIncomeMid", "MaritalStatus", "BMI",
+                 "PhysActive", "smoking", "wt")
+to_impute <- raw[raw$adult, impute_vars]
+n_imputations <- 5
+imputed <- mice(to_impute, m = n_imputations, seed = 260, printFlag = FALSE)
+
+fit_imputed <- lapply(seq_len(n_imputations), function(i) {
+  filled <- raw
+  filled[filled$adult, impute_vars] <- complete(imputed, i)
+  smoking <- filled$smoking
+  filled <- nhanes_prepare(filled)  # recodes sleep, outcome and income
+  filled$smoking <- smoking         # keep the imputed value
+  filled_design <- svydesign(id = ~SDMVPSU, strata = ~SDMVSTRA, weights = ~wt,
+                             nest = TRUE, data = filled)
+  logit(c("sleep_cat", confounders), subset(filled_design, adult))
+})
+pooled <- MIcombine(fit_imputed)
+
+mi_tab <- sleep_or(list("Complete cases" = fit_main,
+                        "Multiple imputation" = pooled))
+mi_tab$Model <- sprintf("%s (n = %s)", mi_tab$Model,
+                        rep(big(c(sum(raw$complete), sum(raw$adult))), each = 2))
+show_or(mi_tab, "Primary model on complete cases and after multiple imputation.")
+```
+
+Missing values of the exposure, outcome and confounders were imputed `r n_imputations` times by chained equations with the `mice` package, among all `r big(sum(raw$adult))` examined adults. The imputation model included every analysis variable and the survey weight. The primary model was fitted to each completed data set with the survey design, and the results were pooled with Rubin's rules. The odds ratios are close to the complete-case estimates. The conclusion does not depend on restricting to complete cases, provided the data are missing at random given the variables used.
+
+## Comparison with the resampled `NHANES` data frame
+
+```{r}
+#| label: resampled
+resampled <- subset(nhanes_prepare(NHANES), Age >= 20)
+fit_resampled <- glm(reformulate(c("sleep_cat", confounders), "any_dep"),
+                     data = resampled, family = binomial)
+used <- resampled[rownames(model.frame(fit_resampled)), ]
+
+cmp <- bind_rows(
+  sleep_or(list("NHANESraw, survey-weighted" = fit_main)),
+  sleep_or(list("NHANES, unweighted, rows treated as independent" = fit_resampled),
+           df = Inf)
+)
+cmp$`Width of CI on log scale` <- log(cmp$upper) - log(cmp$lower)
+cmp |>
+  mutate(Comparison = recode(term, "sleep_cat<7 h" = "Under 7 h vs 7-8 h",
+                             "sleep_cat>=9 h" = "9 h or more vs 7-8 h"),
+         `95% CI` = sprintf("%.2f to %.2f", lower, upper)) |>
+  select(Model, Comparison, `Odds ratio` = estimate, `95% CI`,
+         `Width of CI on log scale`) |>
+  knitr::kable(digits = 2, caption = "The primary model fitted to the two data frames.")
+```
+
+The model fitted to `NHANES` uses `r big(nrow(used))` rows, which are `r big(length(unique(used$ID)))` distinct participants. That is fewer distinct participants than the primary analysis has, yet its intervals are as narrow or narrower, and for long sleep the interval excludes 1. The precision is overstated: the model counts some participants more than once and ignores the clustering in the survey design. This is the reason the primary analysis uses `NHANESraw`.
+
+# Limitations
+
+- **Direction.** The data are cross-sectional. Insomnia and hypersomnia are diagnostic symptoms of depression, so depression may shorten or lengthen sleep as much as sleep affects mood. The estimates are associations.
+- **Outcome.** `Depressed` is a single question about the past two weeks. It is not a diagnosis and is not the full depression questionnaire used by @Dong2022.
+- **Exposure.** Sleep duration is self-reported in whole hours for weeknights only. People with depressed mood may report their sleep differently.
+- **Unmeasured confounding.** This extract has no information on antidepressants or sleep medication, chronic pain, shift work or sleep apnoea. Each could relate to both sleep and mood.
+- **Missing data.** `r pct(1 - mean(adult_rows$complete))`% of examined adults lack at least one analysis variable. Multiple imputation gave the same answer, and it would not correct for missingness that depends on unobserved depression itself.
+- **Imputation and the survey design.** The imputation model includes the weight and ignores strata and clusters. This is a simplification.
+- **Teaching data.** The `NHANES` package is a convenience copy of the 2009-2012 files. Findings should be confirmed on the original NCHS files before any substantive use, and they describe 2009-2012.
+
+# Conclusion
+
+Among US adults in 2009-2012, those who usually slept under 7 hours on weeknights had `r n2(short$estimate)` times the odds of reporting depressed mood on several or more days in the past two weeks, compared with those who slept 7 to 8 hours, after adjustment for demographic, socioeconomic and behavioural characteristics. The relation is U-shaped, with the lowest adjusted probability near `r lowest` hours. The excess among long sleepers is smaller and less precisely estimated. The association is similar in women and men, appears with a binary and with an ordinal outcome, and is unchanged by multiple imputation. Because disturbed sleep is a symptom of depression and the data are cross-sectional, these results do not show the direction of the relation.
+
+# AI use disclosure
+
+- **Model:** Claude Fable 5.2, used through Claude Code.
+- **Where AI was used:** The AI wrote the helper functions (`sleep_category()`, `nhanes_prepare()`, `coef_table()`), their tests, the analysis code in this vignette and the first draft of the text. It also pointed out that `NHANES` contains repeated participants and proposed using `NHANESraw` with the survey design as the primary analysis.
+- **What I did:** I chose the question, variables and confounders in the proposal, and approved the change of primary data.
+
+# References

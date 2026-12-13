@@ -30,11 +30,17 @@ three categories and also fit a spline, so that the model does not force
 a straight-line relation.
 
 **Unit of analysis and population.** The unit is the individual survey
-participant. The population is adults aged 20 and over in the `NHANES`
-data frame of the NHANES R package (2009-2012 cycles). Age 20 is the
-cutoff because education and marital status are only recorded from that
-age. For population-level statements I will use `NHANESraw` with its
-survey weights and design variables.
+participant. The population is adults aged 20 and over in the 2009-2012
+cycles, taken from the `NHANESraw` data frame of the NHANES R package
+(11,778 participants). Age 20 is the cutoff because education and
+marital status are only recorded from that age. The primary analysis
+uses `NHANESraw` with its examination weights (`WTMEC2YR`, halved
+because two cycles are combined) and design variables (`SDMVSTRA`,
+`SDMVPSU`). The `NHANES` data frame is a resample of `NHANESraw` to
+10,000 rows in which the same participant can appear more than once
+(6,779 distinct participants), so a model fitted to it as if the rows
+were independent would report standard errors that are too small. I will
+use it only for comparison.
 
 **Exposure.** `SleepHrsNight`, self-reported hours of sleep on a usual
 weeknight. Because both short and long sleep are plausibly linked to
@@ -57,14 +63,15 @@ race (`Race1`), education, household income, marital status, BMI,
 physical activity (`PhysActive`) and smoking. I will also check whether
 the association differs by sex.
 
-**Methods.** Descriptive tables and plots, logistic regression adjusted
-for the confounders above, and survey-weighted estimates for comparison.
-The main limitation is direction: the data are cross-sectional and
-disturbed sleep is itself a symptom of depression, so the results
-describe an association and not an effect of sleep. Others are
-self-reported sleep, a single-item outcome that is not a clinical
-diagnosis, and no information on antidepressant or sleep medication in
-this extract.
+**Methods.** Survey-weighted descriptive tables and plots, and
+survey-weighted logistic regression adjusted for the confounders above,
+fitted with the `survey` package. An unweighted fit to the `NHANES` data
+frame is shown for comparison. The main limitation is direction: the
+data are cross-sectional and disturbed sleep is itself a symptom of
+depression, so the results describe an association and not an effect of
+sleep. Others are self-reported sleep, a single-item outcome that is not
+a clinical diagnosis, and no information on antidepressant or sleep
+medication in this extract.
 
 ## Analysis 2: State firearm legislation and firearm mortality
 
@@ -85,8 +92,8 @@ background checks, were associated with lower homicide rates, while most
 of the laws examined showed no consistent relation ([Siegel et al.
 2019](#ref-Siegel2019)). Because the association appears to depend on
 the type of law, I will examine counts within law classes as well as the
-overall count, and I will use a state-year panel with state and year
-effects.
+overall count. I will build a state-year panel, describe the association
+between states, and use state and year effects as a robustness check.
 
 **Unit of analysis and population.** The unit is the state-year: the 50
 states and D.C. in the 12 years available in `cdcfiremort` (2005 and
@@ -98,7 +105,8 @@ year, the number of restrictive provisions in effect and the number of
 permissive provisions in effect. A provision counts from its effective
 date until its supersession date, using the `Effect` field for the
 restrictive/permissive label, so that repealed or replaced provisions
-are not counted twice. Every record has an effective date, but some are
+are not counted twice. Records that only mark a repeal are not counted
+as provisions. Every record has an effective date, but some are
 approximate (January 1 used when the month is unknown, 1900 when the
 year is unknown). These are flagged in `Effective.Date.Note`; I will
 report how many there are and repeat the analysis without them. I will
@@ -112,17 +120,34 @@ suppressed rate and will be treated as missing.
 
 **Confounders.** Calendar year and census region and division (from
 [`datasets::state.region`](https://rdrr.io/r/datasets/state.html) and
-`state.division`). A model with state fixed effects will account for
-differences between states that do not change over time, such as
-rurality and gun ownership culture.
+`state.division`).
 
 **Methods.** I will write R functions that turn the legislation records
-into a tidy state-year table, then use time-series plots, maps, and
-regression of the death rate on the legislation counts with state and
-year effects. Limitations: the design is ecological; a count treats all
+into a tidy state-year table. The primary analysis is descriptive:
+time-series plots, maps, and regression of the death rate on the
+legislation counts adjusted for year and region, with standard errors
+clustered by state. It describes how mortality differs between states
+with more and fewer provisions and does not estimate the effect of
+passing a law. As a robustness check I will fit the same model with
+state and year fixed effects, which removes differences between states
+that do not change over time, such as rurality and gun ownership
+culture. I expect that estimate to be imprecise, because the counts
+change little within a state over these years: the restrictive count
+changed by at most one provision between 2014 and 2024 in 25 of the 51
+jurisdictions, and about 4% of its variance across state-years is within
+state. Limitations: the design is ecological; a count treats all
 provisions as equally important; states may legislate in response to
 rising mortality; and the mortality series has a gap between 2005 and
-2014, so there is limited within-state change to learn from.
+2014.
+
+## Changes since the submitted proposal
+
+Revised on 2026-12-10. Two things changed. In Analysis 1 the primary
+analysis now uses `NHANESraw` with survey weights, and `NHANES` is used
+only for comparison. In Analysis 2 the between-state description is the
+primary analysis, and the model with state and year fixed effects is a
+robustness check. Repeal records are no longer counted as permissive
+provisions.
 
 ## Deliverables
 
@@ -150,9 +175,14 @@ I used an AI tool in planning and writing this proposal.
   revision that added bibliographic references, the AI searched for the
   motivating papers, checked each one against its PubMed and Crossref
   records (and the RAND website for the database documentation), and
-  drafted the Motivation paragraphs and `refs.bib`.
+  drafted the Motivation paragraphs and `refs.bib`. For the December
+  revision, the AI pointed out that the `NHANES` data frame contains
+  repeated participants and that the legislation counts change little
+  within a state, tabulated both in R, and redrafted the affected
+  paragraphs. I decided to make `NHANESraw` the primary data and to
+  treat the fixed-effects model as a robustness check.
 - **What I learned:** What a proposal needs to specify (question, unit,
-  exposure, outcome, confounders)
+  exposure, outcome, confounders).
 
 ## References
 

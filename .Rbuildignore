@@ -1,0 +1,7 @@
+^.*\.Rproj$
+^\.Rproj\.user$
+^docs$
+^_pkgdown\.yml$
+^\.DS_Store$
+^vignettes/\.quarto$
+^LICENSE$

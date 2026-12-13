@@ -22,7 +22,7 @@
 
     <a class="navbar-brand me-2" href="index.html">finalproject</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.3</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -35,8 +35,14 @@
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
-<li><a class="dropdown-item" href="articles/instructions.html">Instructions for BST260 projects, 2026</a></li>
+<li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Analyses</h6></li>
+    <li><a class="dropdown-item" href="articles/sleep-depression.html">Sleep duration and depressive symptoms in NHANES</a></li>
+    <li><a class="dropdown-item" href="articles/firearm-laws.html">State firearm legislation and firearm mortality</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Course documents</h6></li>
     <li><a class="dropdown-item" href="articles/proposal.html">Project proposal</a></li>
+    <li><a class="dropdown-item" href="articles/instructions.html">Instructions for BST260 projects, 2026</a></li>
     <li><a class="dropdown-item" href="articles/stubs.html">Stubs for BST260 projects, 2026</a></li>
   </ul>
 </li>
@@ -60,7 +66,22 @@
 <p>This R package and its pkgdown site present analyses of two public health datasets.</p>
 <p><strong>NHANES</strong>: sleep duration and depressive symptoms among US adults aged 20 and over.</p>
 <p><strong>RAND State Firearm Law Database and CDC firearm mortality</strong>: restrictiveness of state firearm legislation and state firearm death rates.</p>
+<div class="section level2">
+<h2 id="analyses">Analyses<a class="anchor" aria-label="anchor" href="#analyses"></a>
+</h2>
+<ul>
+<li>
+<a href="https://chrisyzd.github.io/finalproject/articles/sleep-depression.html">Sleep duration and depressive symptoms in NHANES</a>. Among US adults in 2009-2012, those sleeping under 7 hours on weeknights had higher odds of reporting depressed mood than those sleeping 7 to 8 hours, and the relation is U-shaped. The analysis uses <code>NHANESraw</code> with the survey design.</li>
+<li>
+<a href="https://chrisyzd.github.io/finalproject/articles/firearm-laws.html">State firearm legislation and firearm mortality</a>. States with more restrictive provisions in force had lower firearm death rates in 2005 and 2014-2024. The provisions changed too little within states for these data to say whether the laws are the reason.</li>
+</ul>
 <p>See the <a href="https://chrisyzd.github.io/finalproject/articles/proposal.html">proposal</a> for the research questions and analysis plan.</p>
+</div>
+<div class="section level2">
+<h2 id="functions">Functions<a class="anchor" aria-label="anchor" href="#functions"></a>
+</h2>
+<p>The data preparation steps are documented functions: <code><a href="reference/law_dates.html">law_dates()</a></code>, <code><a href="reference/law_counts.html">law_counts()</a></code> and <code><a href="reference/firearm_panel.html">firearm_panel()</a></code> turn the RAND law records into a state-year table; <code><a href="reference/nhanes_prepare.html">nhanes_prepare()</a></code> and <code><a href="reference/sleep_category.html">sleep_category()</a></code> derive the NHANES analysis variables; <code><a href="reference/coef_table.html">coef_table()</a></code> formats model coefficients with confidence intervals. See the <a href="https://chrisyzd.github.io/finalproject/reference/index.html">reference</a>.</p>
+</div>
 <div class="section level2">
 <h2 id="installation-and-data">Installation and data<a class="anchor" aria-label="anchor" href="#installation-and-data"></a>
 </h2>

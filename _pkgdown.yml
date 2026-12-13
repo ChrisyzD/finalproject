@@ -1,3 +1,39 @@
 url: https://chrisyzd.github.io/finalproject
 template:
   bootstrap: 5
+
+articles:
+- title: Analyses
+  navbar: Analyses
+  contents:
+  - sleep-depression
+  - firearm-laws
+- title: Course documents
+  navbar: Course documents
+  contents:
+  - proposal
+  - instructions
+  - stubs
+
+reference:
+- title: Firearm legislation
+  desc: Turn the RAND law records into a state-year table.
+  contents:
+  - law_dates
+  - law_counts
+  - firearm_panel
+  - state_regions
+- title: NHANES
+  desc: Derive the variables for the sleep and depression analysis.
+  contents:
+  - sleep_category
+  - nhanes_prepare
+- title: Reporting
+  contents:
+  - coef_table
+- title: Data
+  contents:
+  - gunleg
+  - cdcfiremort
+  - cdcmurd
+  - waterborne
