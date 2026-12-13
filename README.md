@@ -10,11 +10,18 @@ This R package and its pkgdown site present analyses of two public health datase
 
 See the [proposal](https://chrisyzd.github.io/finalproject/articles/proposal.html) for the research questions and analysis plan.
 
-## Installation
+## Installation and data
 
 ```r
 devtools::install_github("ChrisyzD/finalproject")
-library(finalproject)
-data("gunleg", package = "finalproject")       # RAND state firearm law data
-data("cdcfiremort", package = "finalproject")  # CDC firearm mortality by state
+
+# Analysis 1: NHANES data come from the NHANES package on CRAN
+install.packages("NHANES")
+data("NHANES", package = "NHANES")
+data("NHANESraw", package = "NHANES")
+
+# Analysis 2: RAND firearm law records and CDC mortality ship with this package
+data("gunleg", package = "finalproject")
+data("cdcfiremort", package = "finalproject")
+data("cdcmurd", package = "finalproject")
 ```

@@ -62,11 +62,20 @@
 <p><strong>RAND State Firearm Law Database and CDC firearm mortality</strong>: restrictiveness of state firearm legislation and state firearm death rates.</p>
 <p>See the <a href="https://chrisyzd.github.io/finalproject/articles/proposal.html">proposal</a> for the research questions and analysis plan.</p>
 <div class="section level2">
-<h2 id="installation">Installation<a class="anchor" aria-label="anchor" href="#installation"></a>
+<h2 id="installation-and-data">Installation and data<a class="anchor" aria-label="anchor" href="#installation-and-data"></a>
 </h2>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">devtools</span><span class="fu">::</span><span class="fu">install_github</span><span class="op">(</span><span class="st">"ChrisyzD/finalproject"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="st">"waterborne"</span>, package <span class="op">=</span> <span class="st">"finalproject"</span><span class="op">)</span></span></code></pre></div>
+<span></span>
+<span><span class="co"># Analysis 1: NHANES data come from the NHANES package on CRAN</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"NHANES"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="st">"NHANES"</span>, package <span class="op">=</span> <span class="st">"NHANES"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="st">"NHANESraw"</span>, package <span class="op">=</span> <span class="st">"NHANES"</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># Analysis 2: RAND firearm law records and CDC mortality ship with this package</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="st">"gunleg"</span>, package <span class="op">=</span> <span class="st">"finalproject"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="st">"cdcfiremort"</span>, package <span class="op">=</span> <span class="st">"finalproject"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="st">"cdcmurd"</span>, package <span class="op">=</span> <span class="st">"finalproject"</span><span class="op">)</span></span></code></pre></div>
 </div>
 </div>
   </main><aside class="col-md-3"><div class="links">

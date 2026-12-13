@@ -17,8 +17,17 @@ See the
 [proposal](https://chrisyzd.github.io/finalproject/articles/proposal.html)
 for the research questions and analysis plan.
 
-## Installation
+## Installation and data
 
 \
 `devtools``::``install_github``(``"ChrisyzD/finalproject"``)`\
-[`data`](https://rdrr.io/r/utils/data.html)`(``"waterborne"``, package ``=`` ``"finalproject"``)`
+\
+`# Analysis 1: NHANES data come from the NHANES package on CRAN`\
+[`install.packages`](https://rdrr.io/r/utils/install.packages.html)`(``"NHANES"``)`\
+[`data`](https://rdrr.io/r/utils/data.html)`(``"NHANES"``, package ``=`` ``"NHANES"``)`\
+[`data`](https://rdrr.io/r/utils/data.html)`(``"NHANESraw"``, package ``=`` ``"NHANES"``)`\
+\
+`# Analysis 2: RAND firearm law records and CDC mortality ship with this package`\
+[`data`](https://rdrr.io/r/utils/data.html)`(``"gunleg"``, package ``=`` ``"finalproject"``)`\
+[`data`](https://rdrr.io/r/utils/data.html)`(``"cdcfiremort"``, package ``=`` ``"finalproject"``)`\
+[`data`](https://rdrr.io/r/utils/data.html)`(``"cdcmurd"``, package ``=`` ``"finalproject"``)`
