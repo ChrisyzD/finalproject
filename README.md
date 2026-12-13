@@ -14,5 +14,7 @@ See the [proposal](https://chrisyzd.github.io/finalproject/articles/proposal.htm
 
 ```r
 devtools::install_github("ChrisyzD/finalproject")
-data("waterborne", package = "finalproject")
+library(finalproject)
+data("gunleg", package = "finalproject")       # RAND state firearm law data
+data("cdcfiremort", package = "finalproject")  # CDC firearm mortality by state
 ```
