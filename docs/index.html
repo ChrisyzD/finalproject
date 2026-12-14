@@ -75,12 +75,28 @@
 <li>
 <a href="https://chrisyzd.github.io/finalproject/articles/firearm-laws.html">State firearm legislation and firearm mortality</a>. States with more restrictive provisions in force had lower firearm death rates in 2005 and 2014-2024. The provisions changed too little within states for these data to say whether the laws are the reason.</li>
 </ul>
+<p align="center"><img src="reference/figures/README-sleep-spline.png" alt="Adjusted probability of any depressed days by usual hours of sleep on a weeknight: a U-shaped curve, lowest near 7 to 8 hours" width="49%"><img src="reference/figures/README-firearm-scatter.png" alt="2024 firearm death rate against restrictive provisions in force, by state: states with more provisions have lower rates" width="49%"></p>
+<p><em>Left: adjusted probability of any depressed days by usual weeknight sleep (natural cubic spline, 95% band). Right: 2024 firearm death rate against restrictive provisions in force, with a least-squares line.</em></p>
 <p>See the <a href="https://chrisyzd.github.io/finalproject/articles/proposal.html">proposal</a> for the research questions and analysis plan.</p>
 </div>
 <div class="section level2">
 <h2 id="functions">Functions<a class="anchor" aria-label="anchor" href="#functions"></a>
 </h2>
 <p>The data preparation steps are documented functions: <code><a href="reference/law_dates.html">law_dates()</a></code>, <code><a href="reference/law_counts.html">law_counts()</a></code> and <code><a href="reference/firearm_panel.html">firearm_panel()</a></code> turn the RAND law records into a state-year table; <code><a href="reference/nhanes_prepare.html">nhanes_prepare()</a></code> and <code><a href="reference/sleep_category.html">sleep_category()</a></code> derive the NHANES analysis variables; <code><a href="reference/coef_table.html">coef_table()</a></code> formats model coefficients with confidence intervals. See the <a href="https://chrisyzd.github.io/finalproject/reference/index.html">reference</a>.</p>
+</div>
+<div class="section level2">
+<h2 id="data-sources">Data sources<a class="anchor" aria-label="anchor" href="#data-sources"></a>
+</h2>
+<ul>
+<li>
+<a href="https://www.cdc.gov/nchs/nhanes/" class="external-link">NHANES</a>: CDC National Center for Health Statistics, 2009-2012 cycles, as distributed in the <a href="https://cran.r-project.org/package=NHANES" class="external-link">NHANES R package</a>.</li>
+<li>
+<a href="https://www.rand.org/pubs/tools/TLA243-2-v4.html" class="external-link">RAND State Firearm Law Database</a>: state firearm law provisions (<code>gunleg</code>).</li>
+<li>
+<a href="https://www.cdc.gov/nchs/state-stats/deaths/firearms.html" class="external-link">CDC firearm mortality by state</a>: firearm death rates (<code>cdcfiremort</code>).</li>
+<li>
+<a href="https://www.cdc.gov/nchs/state-stats/deaths/homicide.html" class="external-link">CDC homicide mortality by state</a>: homicide rates (<code>cdcmurd</code>).</li>
+</ul>
 </div>
 <div class="section level2">
 <h2 id="installation-and-data">Installation and data<a class="anchor" aria-label="anchor" href="#installation-and-data"></a>
