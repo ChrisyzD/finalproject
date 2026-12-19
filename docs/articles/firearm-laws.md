@@ -1,5 +1,9 @@
 # State firearm legislation and firearm mortality
 
+## Abstract
+
+This analysis combines RAND state firearm law records and CDC firearm mortality data for the 50 states and D.C. in 2005 and 2014–2024. States with more restrictive provisions had lower firearm death rates; within the same Census region, each additional provision was associated with about 0.27 fewer deaths per 100,000 people. There was little change in provision counts within states, so the analysis does not establish whether the laws caused the difference.
+
 ## Objective
 
 Do US states with more restrictive firearm legislation have lower
@@ -589,6 +593,8 @@ gun ownership.
   and making the between-state description the primary analysis.
 - **What I did:** I chose the question, data and scope in the proposal,
   and approved the change of primary analysis.
+
+- **Final site polish:** ChatGPT helped summarize the existing findings for the abstract and make the code easier to navigate. It did not change the analyses or results during this pass.
 
 ## References
 

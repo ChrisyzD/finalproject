@@ -3,6 +3,9 @@ title: "Sleep duration and depressive symptoms in NHANES"
 author: "Yizhe Dai"
 date: 2026-12-10
 bibliography: refs.bib
+format:
+  html:
+    code-fold: true
 vignette: >
   %\VignetteIndexEntry{Sleep duration and depressive symptoms in NHANES}
   %\VignetteEngine{quarto::html}
@@ -20,6 +23,10 @@ n2 <- function(x) formatC(x, format = "f", digits = 2)
 pct <- function(x) formatC(100 * x, format = "f", digits = 1)
 big <- function(x) format(x, big.mark = ",")
 ```
+
+# Abstract
+
+Using the 2009–2012 NHANES survey data, this analysis examines the association between usual weeknight sleep and self-reported depressed mood among US adults aged 20 and older. In the adjusted analysis, adults who reported less than 7 hours of sleep had 1.55 times the odds of reporting depressed mood compared with those who reported 7–8 hours. The fitted probability was lowest near 7.75 hours. The data are cross-sectional, so the analysis cannot tell whether sleep affects mood or mood affects sleep.
 
 # Objective
 
@@ -448,5 +455,7 @@ Among US adults in 2009-2012, those who usually slept under 7 hours on weeknight
 - **Model:** Claude Fable 5.2, used through Claude Code.
 - **Where AI was used:** The AI wrote the helper functions (`sleep_category()`, `nhanes_prepare()`, `coef_table()`), their tests, the analysis code in this vignette and the first draft of the text. It also pointed out that `NHANES` contains repeated participants and proposed using `NHANESraw` with the survey design as the primary analysis.
 - **What I did:** I chose the question, variables and confounders in the proposal, and approved the change of primary data.
+
+- **Final site polish:** ChatGPT helped summarize the existing findings for the abstract and make the code easier to navigate. It did not change the analyses or results during this pass.
 
 # References

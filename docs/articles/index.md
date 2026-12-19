@@ -7,11 +7,7 @@
 - [State firearm legislation and firearm
   mortality](https://chrisyzd.github.io/finalproject/articles/firearm-laws.md):
 
-### Course documents
+### Project background
 
 - [Project
   proposal](https://chrisyzd.github.io/finalproject/articles/proposal.md):
-- [Instructions for BST260 projects,
-  2026](https://chrisyzd.github.io/finalproject/articles/instructions.md):
-- [Stubs for BST260 projects,
-  2026](https://chrisyzd.github.io/finalproject/articles/stubs.md):

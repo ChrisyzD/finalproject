@@ -41,10 +41,8 @@
     <li><a class="dropdown-item" href="../articles/sleep-depression.html">Sleep duration and depressive symptoms in NHANES</a></li>
     <li><a class="dropdown-item" href="../articles/firearm-laws.html">State firearm legislation and firearm mortality</a></li>
     <li><hr class="dropdown-divider"></li>
-    <li><h6 class="dropdown-header" data-toc-skip>Course documents</h6></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Project background</h6></li>
     <li><a class="dropdown-item" href="../articles/proposal.html">Project proposal</a></li>
-    <li><a class="dropdown-item" href="../articles/instructions.html">Instructions for BST260 projects, 2026</a></li>
-    <li><a class="dropdown-item" href="../articles/stubs.html">Stubs for BST260 projects, 2026</a></li>
   </ul>
 </li>
       </ul>
@@ -76,7 +74,9 @@
 
 
 
-    <section class="section level2"><h2 id="objective">Objective<a class="anchor" aria-label="anchor" href="#objective"></a>
+    <section class="section level2"><h2 id="abstract">Abstract<a class="anchor" aria-label="anchor" href="#abstract"></a></h2>
+<p>This analysis combines RAND state firearm law records and CDC firearm mortality data for the 50 states and D.C. in 2005 and 2014–2024. States with more restrictive provisions had lower firearm death rates; within the same Census region, each additional provision was associated with about 0.27 fewer deaths per 100,000 people. There was little change in provision counts within states, so the analysis does not establish whether the laws caused the difference.</p>
+</section><section class="section level2"><h2 id="objective">Objective<a class="anchor" aria-label="anchor" href="#objective"></a>
 </h2>
 <p>Do US states with more restrictive firearm legislation have lower firearm death rates?</p>
 <p>This vignette describes how the firearm death rate differs between states that have more and fewer firearm law provisions in force. It is an ecological description of 50 states and D.C. It does not estimate what would happen to mortality if a state passed a law. A model with state and year fixed effects is included as a robustness check and not as the main result, for a reason shown in the descriptive statistics: the number of provisions changes very little within a state over the years for which mortality is available.</p>
@@ -84,7 +84,7 @@
 </section><section class="section level2"><h2 id="data-provenance">Data provenance<a class="anchor" aria-label="anchor" href="#data-provenance"></a>
 </h2>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb1"><pre class="downlit sourceCode r">
+<details class="code-fold"><summary>Code</summary><div class="sourceCode cell-code" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/ChrisyzD/finalproject" class="external-link">finalproject</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://dplyr.tidyverse.org" class="external-link">dplyr</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://tidyr.tidyverse.org" class="external-link">tidyr</a></span><span class="op">)</span></span>
@@ -93,7 +93,7 @@
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="st">"gunleg"</span>, package <span class="op">=</span> <span class="st">"finalproject"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="st">"cdcfiremort"</span>, package <span class="op">=</span> <span class="st">"finalproject"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="st">"cdcmurd"</span>, package <span class="op">=</span> <span class="st">"finalproject"</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="st">"cdcmurd"</span>, package <span class="op">=</span> <span class="st">"finalproject"</span><span class="op">)</span></span></code></pre></div></details>
 </div>
 <p>Three data frames are used. All three ship with this package and were inherited from the course template (<code>vjcitn/bst260project-template</code>); I did not download or alter them.</p>
 <table class="table caption-top">
@@ -141,12 +141,12 @@
 <code><a href="../reference/firearm_panel.html">firearm_panel()</a></code> joins the counts to the mortality data and adds census region and division.</li>
 </ul>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb2"><pre class="downlit sourceCode r">
+<details class="code-fold"><summary>Code</summary><div class="sourceCode cell-code" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">laws</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/law_dates.html">law_dates</a></span><span class="op">(</span><span class="va">gunleg</span><span class="op">)</span></span>
 <span><span class="va">years</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sort.html" class="external-link">sort</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="va">cdcfiremort</span><span class="op">$</span><span class="va">YEAR</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">panel</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/firearm_panel.html">firearm_panel</a></span><span class="op">(</span><span class="fu"><a href="../reference/law_counts.html">law_counts</a></span><span class="op">(</span><span class="va">laws</span>, <span class="va">years</span><span class="op">)</span>, <span class="va">cdcfiremort</span>, <span class="va">cdcmurd</span><span class="op">)</span></span>
 <span><span class="va">panel</span><span class="op">$</span><span class="va">year_f</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">panel</span><span class="op">$</span><span class="va">year</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">panel</span>, <span class="fl">3</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">panel</span>, <span class="fl">3</span><span class="op">)</span></span></code></pre></div></details>
 <div class="cell-output cell-output-stdout">
 <pre><code>    State abb year region           division restrictive permissive net
 1 Alabama  AL 2005  South East South Central           8          2   6
@@ -167,7 +167,7 @@
 <section class="level2"><h3 id="legislation-counts-and-death-rates-by-year">Legislation counts and death rates by year<a class="anchor" aria-label="anchor" href="#legislation-counts-and-death-rates-by-year"></a>
 </h3>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb4"><pre class="downlit sourceCode r">
+<details class="code-fold"><summary>Code</summary><div class="sourceCode cell-code" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">by_year</span> <span class="op">&lt;-</span> <span class="va">panel</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/group_by.html" class="external-link">group_by</a></span><span class="op">(</span><span class="va">year</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/summarise.html" class="external-link">summarise</a></span><span class="op">(</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/across.html" class="external-link">across</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">restrictive</span>, <span class="va">permissive</span>, <span class="va">firearm_rate</span><span class="op">)</span>,</span>
@@ -179,7 +179,7 @@
 <span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">kableExtra</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/kableExtra/man/add_header_above.html" class="external-link">add_header_above</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">" "</span> <span class="op">=</span> <span class="fl">1</span>, <span class="st">"Restrictive provisions"</span> <span class="op">=</span> <span class="fl">4</span>,</span>
 <span>                                 <span class="st">"Permissive provisions"</span> <span class="op">=</span> <span class="fl">4</span>,</span>
-<span>                                 <span class="st">"Firearm deaths per 100,000"</span> <span class="op">=</span> <span class="fl">4</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<span>                                 <span class="st">"Firearm deaths per 100,000"</span> <span class="op">=</span> <span class="fl">4</span><span class="op">)</span><span class="op">)</span></span></code></pre></div></details>
 <div id="tbl-year" class="cell quarto-float quarto-figure quarto-figure-center">
 <figure class="quarto-float quarto-float-tbl"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-year-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Table 1: Provisions in force on July 1 and firearm deaths per 100,000, across 51 jurisdictions.
@@ -419,7 +419,7 @@ Firearm deaths per 100,000
 </div>
 </div>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb5"><pre class="downlit sourceCode r">
+<details class="code-fold"><summary>Code</summary><div class="sourceCode cell-code" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">region_means</span> <span class="op">&lt;-</span> <span class="va">panel</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/group_by.html" class="external-link">group_by</a></span><span class="op">(</span><span class="va">region</span>, <span class="va">year</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/summarise.html" class="external-link">summarise</a></span><span class="op">(</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/across.html" class="external-link">across</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">restrictive</span>, <span class="va">permissive</span>, <span class="va">firearm_rate</span><span class="op">)</span>, <span class="va">mean</span><span class="op">)</span>,</span>
@@ -437,7 +437,7 @@ Firearm deaths per 100,000
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_continuous.html" class="external-link">scale_x_continuous</a></span><span class="op">(</span>breaks <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2005</span>, <span class="fl">2014</span>, <span class="fl">2019</span>, <span class="fl">2024</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>x <span class="op">=</span> <span class="cn">NULL</span>, y <span class="op">=</span> <span class="cn">NULL</span>, colour <span class="op">=</span> <span class="st">"Region"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggtheme.html" class="external-link">theme_minimal</a></span><span class="op">(</span>base_size <span class="op">=</span> <span class="fl">11</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/theme.html" class="external-link">theme</a></span><span class="op">(</span>legend.position <span class="op">=</span> <span class="st">"bottom"</span><span class="op">)</span></span></code></pre></div>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/theme.html" class="external-link">theme</a></span><span class="op">(</span>legend.position <span class="op">=</span> <span class="st">"bottom"</span><span class="op">)</span></span></code></pre></div></details>
 <div class="cell-output-display">
 <div id="fig-trend" class="quarto-float quarto-figure quarto-figure-center">
 <figure class="quarto-float quarto-float-fig"><div aria-describedby="fig-trend-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
@@ -453,7 +453,7 @@ Figure 1: Mean number of provisions in force and mean firearm death rate by cen
 </section><section class="level2"><h3 id="geography-in-2024">Geography in 2024<a class="anchor" aria-label="anchor" href="#geography-in-2024"></a>
 </h3>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb6"><pre class="downlit sourceCode r">
+<details class="code-fold"><summary>Code</summary><div class="sourceCode cell-code" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">state_map</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">data</span>, <span class="va">variable</span>, <span class="va">title</span>, <span class="va">palette</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">shapes</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/map_data.html" class="external-link">map_data</a></span><span class="op">(</span><span class="st">"state"</span><span class="op">)</span></span>
 <span>  <span class="va">data</span><span class="op">$</span><span class="va">region_lower</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/chartr.html" class="external-link">tolower</a></span><span class="op">(</span><span class="va">data</span><span class="op">$</span><span class="va">State</span><span class="op">)</span></span>
@@ -471,7 +471,7 @@ Figure 1: Mean number of provisions in force and mean firearm death rate by cen
 <span>  <span class="fu">state_map</span><span class="op">(</span><span class="va">y24</span>, <span class="st">"restrictive"</span>, <span class="st">"Restrictive provisions"</span>, <span class="st">"Blues"</span><span class="op">)</span>,</span>
 <span>  <span class="fu">state_map</span><span class="op">(</span><span class="va">y24</span>, <span class="st">"firearm_rate"</span>, <span class="st">"Firearm deaths per 100,000"</span>, <span class="st">"Oranges"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
-<span><span class="fu">gridExtra</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/gridExtra/man/arrangeGrob.html" class="external-link">grid.arrange</a></span><span class="op">(</span>grobs <span class="op">=</span> <span class="va">maps</span>, ncol <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu">gridExtra</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/gridExtra/man/arrangeGrob.html" class="external-link">grid.arrange</a></span><span class="op">(</span>grobs <span class="op">=</span> <span class="va">maps</span>, ncol <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span></code></pre></div></details>
 <div class="cell-output-display">
 <div id="fig-map" class="quarto-float quarto-figure quarto-figure-center">
 <figure class="quarto-float quarto-float-fig"><div aria-describedby="fig-map-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
@@ -484,14 +484,14 @@ Figure 2: Restrictive provisions in force and firearm death rate in 2024. Alask
 </div>
 </div>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb7"><pre class="downlit sourceCode r">
+<details class="code-fold"><summary>Code</summary><div class="sourceCode cell-code" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">y24</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/group_by.html" class="external-link">group_by</a></span><span class="op">(</span>Region <span class="op">=</span> <span class="va">region</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/summarise.html" class="external-link">summarise</a></span><span class="op">(</span>Jurisdictions <span class="op">=</span> <span class="fu"><a href="https://dplyr.tidyverse.org/reference/context.html" class="external-link">n</a></span><span class="op">(</span><span class="op">)</span>,</span>
 <span>            `Restrictive provisions` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">restrictive</span><span class="op">)</span>,</span>
 <span>            `Permissive provisions` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">permissive</span><span class="op">)</span>,</span>
 <span>            `Firearm deaths per 100,000` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">firearm_rate</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span>digits <span class="op">=</span> <span class="fl">1</span>, caption <span class="op">=</span> <span class="st">"Means by census region, 2024."</span><span class="op">)</span></span></code></pre></div>
+<span>  <span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span>digits <span class="op">=</span> <span class="fl">1</span>, caption <span class="op">=</span> <span class="st">"Means by census region, 2024."</span><span class="op">)</span></span></code></pre></div></details>
 <div id="tbl-region" class="cell quarto-float quarto-figure quarto-figure-center">
 <figure class="quarto-float quarto-float-tbl"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-region-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Table 2: Means by census region, 2024.
@@ -543,13 +543,13 @@ Table 2: Means by census region, 2024.
 </div>
 <p>The Northeast has the most restrictive provisions and the lowest death rates. The South has the highest death rates. Region is therefore related to both the exposure and the outcome, which is why the main model adjusts for it.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb8"><pre class="downlit sourceCode r">
+<details class="code-fold"><summary>Code</summary><div class="sourceCode cell-code" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">y24</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/arrange.html" class="external-link">arrange</a></span><span class="op">(</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/desc.html" class="external-link">desc</a></span><span class="op">(</span><span class="va">restrictive</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/slice.html" class="external-link">slice</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">5</span>, <span class="op">(</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/context.html" class="external-link">n</a></span><span class="op">(</span><span class="op">)</span> <span class="op">-</span> <span class="fl">4</span><span class="op">)</span><span class="op">:</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/context.html" class="external-link">n</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">State</span>, Region <span class="op">=</span> <span class="va">region</span>, Restrictive <span class="op">=</span> <span class="va">restrictive</span>,</span>
 <span>         Permissive <span class="op">=</span> <span class="va">permissive</span>, `Firearm deaths per 100,000` <span class="op">=</span> <span class="va">firearm_rate</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span>caption <span class="op">=</span> <span class="st">"The five jurisdictions with the most and the fewest restrictive provisions, 2024."</span><span class="op">)</span></span></code></pre></div>
+<span>  <span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span>caption <span class="op">=</span> <span class="st">"The five jurisdictions with the most and the fewest restrictive provisions, 2024."</span><span class="op">)</span></span></code></pre></div></details>
 <div id="tbl-extremes" class="cell quarto-float quarto-figure quarto-figure-center">
 <figure class="quarto-float quarto-float-tbl"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-extremes-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Table 3: The five jurisdictions with the most and the fewest restrictive provisions, 2024.
@@ -644,7 +644,7 @@ Table 3: The five jurisdictions with the most and the fewest restrictive provis
 </section><section class="level2"><h3 id="how-much-do-the-counts-change-within-a-state">How much do the counts change within a state?<a class="anchor" aria-label="anchor" href="#how-much-do-the-counts-change-within-a-state"></a>
 </h3>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb9"><pre class="downlit sourceCode r">
+<details class="code-fold"><summary>Code</summary><div class="sourceCode cell-code" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">change</span> <span class="op">&lt;-</span> <span class="va">panel</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">year</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2014</span>, <span class="fl">2024</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">State</span>, <span class="va">abb</span>, <span class="va">region</span>, <span class="va">year</span>, <span class="va">restrictive</span>, <span class="va">permissive</span>, <span class="va">firearm_rate</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -656,7 +656,7 @@ Table 3: The five jurisdictions with the most and the fewest restrictive provis
 <span></span>
 <span><span class="va">within_share</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">x</span>, <span class="va">group</span><span class="op">)</span> <span class="fl">1</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/stats/cor.html" class="external-link">var</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/ave.html" class="external-link">ave</a></span><span class="op">(</span><span class="va">x</span>, <span class="va">group</span><span class="op">)</span><span class="op">)</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/stats/cor.html" class="external-link">var</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span></span>
 <span><span class="va">shares</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">sapply</a></span><span class="op">(</span><span class="va">panel</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"restrictive"</span>, <span class="st">"permissive"</span>, <span class="st">"firearm_rate"</span><span class="op">)</span><span class="op">]</span>,</span>
-<span>                 <span class="va">within_share</span>, group <span class="op">=</span> <span class="va">panel</span><span class="op">$</span><span class="va">State</span><span class="op">)</span></span></code></pre></div>
+<span>                 <span class="va">within_share</span>, group <span class="op">=</span> <span class="va">panel</span><span class="op">$</span><span class="va">State</span><span class="op">)</span></span></code></pre></div></details>
 </div>
 <p>Between 2014 and 2024 the restrictive count did not change at all in 16 of the 51 jurisdictions and changed by at most one provision in 25. The largest increases were in Washington, Colorado, Vermont (17, 13, 13 provisions). Across all 612 state-years, 4% of the variance in the restrictive count is within states; the rest is between states. For the permissive count the within-state share is 12%, and for the death rate 15%.</p>
 <p>A model with state fixed effects uses only the within-state part. It therefore has little information here, and what it has comes from the minority of states that legislated actively. This is the reason for treating it as a robustness check.</p>
@@ -665,7 +665,7 @@ Table 3: The five jurisdictions with the most and the fewest restrictive provis
 <section class="level2"><h3 id="association-between-states">Association between states<a class="anchor" aria-label="anchor" href="#association-between-states"></a>
 </h3>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb10"><pre class="downlit sourceCode r">
+<details class="code-fold"><summary>Code</summary><div class="sourceCode cell-code" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">y24</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span><span class="va">restrictive</span>, <span class="va">firearm_rate</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_smooth.html" class="external-link">geom_smooth</a></span><span class="op">(</span>method <span class="op">=</span> <span class="st">"lm"</span>, se <span class="op">=</span> <span class="cn">TRUE</span>, colour <span class="op">=</span> <span class="st">"grey40"</span>, linewidth <span class="op">=</span> <span class="fl">0.6</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_text.html" class="external-link">geom_text</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>label <span class="op">=</span> <span class="va">abb</span>, colour <span class="op">=</span> <span class="va">region</span><span class="op">)</span>, size <span class="op">=</span> <span class="fl">3</span>, fontface <span class="op">=</span> <span class="st">"bold"</span>,</span>
@@ -673,7 +673,7 @@ Table 3: The five jurisdictions with the most and the fewest restrictive provis
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>x <span class="op">=</span> <span class="st">"Restrictive provisions in force, July 1 2024"</span>,</span>
 <span>       y <span class="op">=</span> <span class="st">"Firearm deaths per 100,000, 2024"</span>, colour <span class="op">=</span> <span class="st">"Region"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggtheme.html" class="external-link">theme_minimal</a></span><span class="op">(</span>base_size <span class="op">=</span> <span class="fl">11</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/theme.html" class="external-link">theme</a></span><span class="op">(</span>legend.position <span class="op">=</span> <span class="st">"bottom"</span><span class="op">)</span></span></code></pre></div>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/theme.html" class="external-link">theme</a></span><span class="op">(</span>legend.position <span class="op">=</span> <span class="st">"bottom"</span><span class="op">)</span></span></code></pre></div></details>
 <div class="cell-output-display">
 <div id="fig-scatter" class="quarto-float quarto-figure quarto-figure-center">
 <figure class="quarto-float quarto-float-fig"><div aria-describedby="fig-scatter-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
@@ -688,7 +688,7 @@ Figure 3: Firearm death rate against restrictive provisions in force, 2024. The
 <p>In 2024 the correlation between the restrictive count and the firearm death rate was -0.67 (Spearman -0.65). D.C. is the clear exception: it has one of the highest counts and one of the highest death rates.</p>
 <p>The main model uses all 612 state-years and regresses the death rate on the restrictive and permissive counts, with indicators for year and for census region. Observations from the same state are not independent, so standard errors are clustered by state.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb11"><pre class="downlit sourceCode r">
+<details class="code-fold"><summary>Code</summary><div class="sourceCode cell-code" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fit_models</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">data</span>, <span class="va">outcome</span> <span class="op">=</span> <span class="st">"firearm_rate"</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">rhs</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"restrictive"</span>, <span class="st">"permissive"</span>, <span class="st">"year_f"</span><span class="op">)</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
@@ -720,7 +720,7 @@ Figure 3: Firearm death rate against restrictive provisions in force, 2024. The
 <span></span>
 <span><span class="va">main</span> <span class="op">&lt;-</span> <span class="fu">fit_models</span><span class="op">(</span><span class="va">panel</span><span class="op">)</span></span>
 <span><span class="va">main_tab</span> <span class="op">&lt;-</span> <span class="fu">law_coefs</span><span class="op">(</span><span class="va">main</span>, <span class="va">panel</span><span class="op">)</span></span>
-<span><span class="fu">show_coefs</span><span class="op">(</span><span class="va">main_tab</span>, <span class="st">"Difference in firearm deaths per 100,000 associated with one more provision in force. Standard errors clustered by state."</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu">show_coefs</span><span class="op">(</span><span class="va">main_tab</span>, <span class="st">"Difference in firearm deaths per 100,000 associated with one more provision in force. Standard errors clustered by state."</span><span class="op">)</span></span></code></pre></div></details>
 <div class="cell-output-display">
 <table class="table caption-top">
 <caption>Difference in firearm deaths per 100,000 associated with one more provision in force. Standard errors clustered by state.</caption>
@@ -785,11 +785,11 @@ Figure 3: Firearm death rate against restrictive provisions in force, 2024. The
 <p>The third row of the table adds an indicator for every state. This removes every difference between states that is constant over the period, such as rurality or long-standing gun ownership, and asks whether the death rate moved, relative to other states in the same year, when a state’s own count changed.</p>
 <p>The coefficient for restrictive provisions keeps its sign and is smaller: -0.16 (95% CI -0.27 to -0.05). It depends on the one early year, however.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb12"><pre class="downlit sourceCode r">
+<details class="code-fold"><summary>Code</summary><div class="sourceCode cell-code" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">panel_recent</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span><span class="va">panel</span>, <span class="va">year</span> <span class="op">&gt;=</span> <span class="fl">2014</span><span class="op">)</span></span>
 <span><span class="va">recent</span> <span class="op">&lt;-</span> <span class="fu">law_coefs</span><span class="op">(</span><span class="fu">fit_models</span><span class="op">(</span><span class="va">panel_recent</span><span class="op">)</span><span class="op">[</span><span class="fl">3</span><span class="op">]</span>, <span class="va">panel_recent</span><span class="op">)</span></span>
 <span><span class="va">recent</span><span class="op">$</span><span class="va">Model</span> <span class="op">&lt;-</span> <span class="st">"Year and state fixed effects, 2014-2024 only"</span></span>
-<span><span class="fu">show_coefs</span><span class="op">(</span><span class="va">recent</span>, <span class="st">"Fixed-effects model without 2005."</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu">show_coefs</span><span class="op">(</span><span class="va">recent</span>, <span class="st">"Fixed-effects model without 2005."</span><span class="op">)</span></span></code></pre></div></details>
 <div class="cell-output-display">
 <table class="table caption-top">
 <caption>Fixed-effects model without 2005.</caption>
@@ -820,7 +820,7 @@ Figure 3: Firearm death rate against restrictive provisions in force, 2024. The
 </div>
 </div>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb13"><pre class="downlit sourceCode r">
+<details class="code-fold"><summary>Code</summary><div class="sourceCode cell-code" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">change</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span><span class="va">d_restrictive</span>, <span class="va">d_rate</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_abline.html" class="external-link">geom_hline</a></span><span class="op">(</span>yintercept <span class="op">=</span> <span class="fl">0</span>, colour <span class="op">=</span> <span class="st">"grey70"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_smooth.html" class="external-link">geom_smooth</a></span><span class="op">(</span>method <span class="op">=</span> <span class="st">"lm"</span>, se <span class="op">=</span> <span class="cn">TRUE</span>, colour <span class="op">=</span> <span class="st">"grey40"</span>, linewidth <span class="op">=</span> <span class="fl">0.6</span><span class="op">)</span> <span class="op">+</span></span>
@@ -830,7 +830,7 @@ Figure 3: Firearm death rate against restrictive provisions in force, 2024. The
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>x <span class="op">=</span> <span class="st">"Change in restrictive provisions, 2014 to 2024"</span>,</span>
 <span>       y <span class="op">=</span> <span class="st">"Change in firearm deaths per 100,000"</span>, colour <span class="op">=</span> <span class="st">"Region"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggtheme.html" class="external-link">theme_minimal</a></span><span class="op">(</span>base_size <span class="op">=</span> <span class="fl">11</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/theme.html" class="external-link">theme</a></span><span class="op">(</span>legend.position <span class="op">=</span> <span class="st">"bottom"</span><span class="op">)</span></span></code></pre></div>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/theme.html" class="external-link">theme</a></span><span class="op">(</span>legend.position <span class="op">=</span> <span class="st">"bottom"</span><span class="op">)</span></span></code></pre></div></details>
 <div class="cell-output-display">
 <div id="fig-change" class="quarto-float quarto-figure quarto-figure-center">
 <figure class="quarto-float quarto-float-fig"><div aria-describedby="fig-change-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
@@ -848,7 +848,7 @@ Figure 4: Change in firearm death rate against change in restrictive provisions
 </h3>
 <p>A total count treats every provision as equal. As a first look at whether some classes matter more, the main model was refitted with the restrictive count from a single law class in place of the total. This was done for each class in which at least five jurisdictions had a restrictive provision in force in 2024.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb14"><pre class="downlit sourceCode r">
+<details class="code-fold"><summary>Code</summary><div class="sourceCode cell-code" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">by_class</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/law_counts.html">law_counts</a></span><span class="op">(</span><span class="va">laws</span>, <span class="va">years</span>, by_class <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate-joins.html" class="external-link">inner_join</a></span><span class="op">(</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">panel</span>, <span class="va">State</span>, <span class="va">year</span>, <span class="va">year_f</span>, <span class="va">region</span>, <span class="va">firearm_rate</span><span class="op">)</span>,</span>
 <span>             by <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"State"</span>, <span class="st">"year"</span><span class="op">)</span><span class="op">)</span></span>
@@ -871,7 +871,7 @@ Figure 4: Change in firearm death rate against change in restrictive provisions
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_abline.html" class="external-link">geom_vline</a></span><span class="op">(</span>xintercept <span class="op">=</span> <span class="fl">0</span>, colour <span class="op">=</span> <span class="st">"grey60"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_linerange.html" class="external-link">geom_pointrange</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>xmin <span class="op">=</span> <span class="va">lower</span>, xmax <span class="op">=</span> <span class="va">upper</span><span class="op">)</span>, size <span class="op">=</span> <span class="fl">0.3</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>x <span class="op">=</span> <span class="st">"Deaths per 100,000 per additional provision"</span>, y <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggtheme.html" class="external-link">theme_minimal</a></span><span class="op">(</span>base_size <span class="op">=</span> <span class="fl">11</span><span class="op">)</span></span></code></pre></div>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggtheme.html" class="external-link">theme_minimal</a></span><span class="op">(</span>base_size <span class="op">=</span> <span class="fl">11</span><span class="op">)</span></span></code></pre></div></details>
 <div class="cell-output-display">
 <div id="fig-class" class="quarto-float quarto-figure quarto-figure-center">
 <figure class="quarto-float quarto-float-fig"><div aria-describedby="fig-class-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
@@ -887,7 +887,7 @@ Figure 5: Difference in firearm deaths per 100,000 associated with one more res
 </section><section class="level2"><h3 id="sensitivity-analyses">Sensitivity analyses<a class="anchor" aria-label="anchor" href="#sensitivity-analyses"></a>
 </h3>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb15"><pre class="downlit sourceCode r">
+<details class="code-fold"><summary>Code</summary><div class="sourceCode cell-code" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">variants</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
 <span>  <span class="st">"Main analysis"</span> <span class="op">=</span> <span class="va">panel</span>,</span>
 <span>  <span class="st">"Records with approximate dates removed"</span> <span class="op">=</span></span>
@@ -902,7 +902,7 @@ Figure 5: Difference in firearm deaths per 100,000 associated with one more res
 <span><span class="op">}</span><span class="op">)</span>, .id <span class="op">=</span> <span class="st">"Analysis"</span><span class="op">)</span></span>
 <span><span class="va">sens</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>Model <span class="op">=</span> <span class="va">Analysis</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">show_coefs</span><span class="op">(</span><span class="st">"Main model (year and region) under different counting choices."</span><span class="op">)</span></span></code></pre></div>
+<span>  <span class="fu">show_coefs</span><span class="op">(</span><span class="st">"Main model (year and region) under different counting choices."</span><span class="op">)</span></span></code></pre></div></details>
 <div class="cell-output-display">
 <table class="table caption-top">
 <caption>Main model (year and region) under different counting choices.</caption>
@@ -978,9 +978,9 @@ Figure 5: Difference in firearm deaths per 100,000 associated with one more res
 </section><section class="level2"><h3 id="secondary-outcome-homicide">Secondary outcome: homicide<a class="anchor" aria-label="anchor" href="#secondary-outcome-homicide"></a>
 </h3>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb16"><pre class="downlit sourceCode r">
+<details class="code-fold"><summary>Code</summary><div class="sourceCode cell-code" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">homicide</span> <span class="op">&lt;-</span> <span class="fu">law_coefs</span><span class="op">(</span><span class="fu">fit_models</span><span class="op">(</span><span class="va">panel</span>, outcome <span class="op">=</span> <span class="st">"homicide_rate"</span><span class="op">)</span><span class="op">[</span><span class="fl">2</span><span class="op">:</span><span class="fl">3</span><span class="op">]</span>, <span class="va">panel</span><span class="op">)</span></span>
-<span><span class="fu">show_coefs</span><span class="op">(</span><span class="va">homicide</span>, <span class="st">"Difference in homicides per 100,000 associated with one more provision in force."</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu">show_coefs</span><span class="op">(</span><span class="va">homicide</span>, <span class="st">"Difference in homicides per 100,000 associated with one more provision in force."</span><span class="op">)</span></span></code></pre></div></details>
 <div class="cell-output-display">
 <table class="table caption-top">
 <caption>Difference in homicides per 100,000 associated with one more provision in force.</caption>
@@ -1055,6 +1055,7 @@ Figure 5: Difference in firearm deaths per 100,000 associated with one more res
 <strong>Where AI was used:</strong> The AI wrote the data preparation functions (<code><a href="../reference/law_dates.html">law_dates()</a></code>, <code><a href="../reference/law_counts.html">law_counts()</a></code>, <code><a href="../reference/firearm_panel.html">firearm_panel()</a></code>, <code><a href="../reference/coef_table.html">coef_table()</a></code>), their tests, the analysis code in this vignette and the first draft of the text. It also proposed excluding repeal records from the counts and making the between-state description the primary analysis.</li>
 <li>
 <strong>What I did:</strong> I chose the question, data and scope in the proposal, and approved the change of primary analysis.</li>
+<li><strong>Final site polish:</strong> ChatGPT helped summarize the existing findings for the abstract and make the code easier to navigate. It did not change the analyses or results during this pass.</li>
 </ul></section><section class="section level2"><h2 class="unnumbered" id="references">References<a class="anchor" aria-label="anchor" href="#references"></a>
 </h2>
 <div id="refs" class="references csl-bib-body hanging-indent" role="list">

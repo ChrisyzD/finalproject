@@ -3,6 +3,9 @@ title: "State firearm legislation and firearm mortality"
 author: "Yizhe Dai"
 date: 2026-12-10
 bibliography: refs.bib
+format:
+  html:
+    code-fold: true
 vignette: >
   %\VignetteIndexEntry{State firearm legislation and firearm mortality}
   %\VignetteEngine{quarto::html}
@@ -18,6 +21,10 @@ knitr::opts_chunk$set(message = FALSE, warning = FALSE, fig.width = 7.5,
 n1 <- function(x) formatC(x, format = "f", digits = 1)
 n2 <- function(x) formatC(x, format = "f", digits = 2)
 ```
+
+# Abstract
+
+This analysis combines RAND state firearm law records and CDC firearm mortality data for the 50 states and D.C. in 2005 and 2014–2024. States with more restrictive provisions had lower firearm death rates; within the same Census region, each additional provision was associated with about 0.27 fewer deaths per 100,000 people. There was little change in provision counts within states, so the analysis does not establish whether the laws caused the difference.
 
 # Objective
 
@@ -417,5 +424,7 @@ A stronger analysis would need mortality for every year since the 1990s, deaths 
 - **Model:** Claude Fable 5.2, used through Claude Code.
 - **Where AI was used:** The AI wrote the data preparation functions (`law_dates()`, `law_counts()`, `firearm_panel()`, `coef_table()`), their tests, the analysis code in this vignette and the first draft of the text. It also proposed excluding repeal records from the counts and making the between-state description the primary analysis.
 - **What I did:** I chose the question, data and scope in the proposal, and approved the change of primary analysis.
+
+- **Final site polish:** ChatGPT helped summarize the existing findings for the abstract and make the code easier to navigate. It did not change the analyses or results during this pass.
 
 # References

@@ -8,12 +8,10 @@ articles:
   contents:
   - sleep-depression
   - firearm-laws
-- title: Course documents
-  navbar: Course documents
+- title: Project background
+  navbar: Project background
   contents:
   - proposal
-  - instructions
-  - stubs
 
 reference:
 - title: Firearm legislation

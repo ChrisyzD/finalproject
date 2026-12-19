@@ -1,5 +1,9 @@
 # Sleep duration and depressive symptoms in NHANES
 
+## Abstract
+
+Using the 2009–2012 NHANES survey data, this analysis examines the association between usual weeknight sleep and self-reported depressed mood among US adults aged 20 and older. In the adjusted analysis, adults who reported less than 7 hours of sleep had 1.55 times the odds of reporting depressed mood compared with those who reported 7–8 hours. The fitted probability was lowest near 7.75 hours. The data are cross-sectional, so the analysis cannot tell whether sleep affects mood or mood affects sleep.
+
 ## Objective
 
 Among US adults, how does usual sleep duration relate to the frequency
@@ -656,6 +660,8 @@ show the direction of the relation.
   the primary analysis.
 - **What I did:** I chose the question, variables and confounders in the
   proposal, and approved the change of primary data.
+
+- **Final site polish:** ChatGPT helped summarize the existing findings for the abstract and make the code easier to navigate. It did not change the analyses or results during this pass.
 
 ## References
 

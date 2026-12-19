@@ -40,10 +40,8 @@
     <li><a class="dropdown-item" href="../articles/sleep-depression.html">Sleep duration and depressive symptoms in NHANES</a></li>
     <li><a class="dropdown-item" href="../articles/firearm-laws.html">State firearm legislation and firearm mortality</a></li>
     <li><hr class="dropdown-divider"></li>
-    <li><h6 class="dropdown-header" data-toc-skip>Course documents</h6></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Project background</h6></li>
     <li><a class="dropdown-item" href="../articles/proposal.html">Project proposal</a></li>
-    <li><a class="dropdown-item" href="../articles/instructions.html">Instructions for BST260 projects, 2026</a></li>
-    <li><a class="dropdown-item" href="../articles/stubs.html">Stubs for BST260 projects, 2026</a></li>
   </ul>
 </li>
       </ul>
@@ -75,7 +73,9 @@
 
 
 
-    <section class="section level2"><h2 id="objective">Objective<a class="anchor" aria-label="anchor" href="#objective"></a>
+    <section class="section level2"><h2 id="abstract">Abstract<a class="anchor" aria-label="anchor" href="#abstract"></a></h2>
+<p>Using the 2009–2012 NHANES survey data, this analysis examines the association between usual weeknight sleep and self-reported depressed mood among US adults aged 20 and older. In the adjusted analysis, adults who reported less than 7 hours of sleep had 1.55 times the odds of reporting depressed mood compared with those who reported 7–8 hours. The fitted probability was lowest near 7.75 hours. The data are cross-sectional, so the analysis cannot tell whether sleep affects mood or mood affects sleep.</p>
+</section><section class="section level2"><h2 id="objective">Objective<a class="anchor" aria-label="anchor" href="#objective"></a>
 </h2>
 <p>Among US adults, how does usual sleep duration relate to the frequency of depressive symptoms?</p>
 <p>The exposure is self-reported hours of sleep on a usual weeknight. The outcome is how often the participant felt down, depressed or hopeless. Both short and long sleep have been linked to depression: in a meta-analysis of prospective studies <span class="citation" data-cites="Zhai2015">(<a href="#ref-Zhai2015" role="doc-biblioref">Zhai et al. 2015</a>)</span>, in NHANES 2009-2016 with a questionnaire-score definition of depression <span class="citation" data-cites="Dong2022">(<a href="#ref-Dong2022" role="doc-biblioref">Dong et al. 2022</a>)</span>, and in a quantile regression analysis of NHANES and its Korean counterpart <span class="citation" data-cites="Pan2024">(<a href="#ref-Pan2024" role="doc-biblioref">Pan et al. 2024</a>)</span>. The analysis therefore does not assume a straight-line relation. Sleep is coded in three categories and is also modelled with a spline.</p>
@@ -83,7 +83,7 @@
 </section><section class="section level2"><h2 id="data-provenance">Data provenance<a class="anchor" aria-label="anchor" href="#data-provenance"></a>
 </h2>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb1"><pre class="downlit sourceCode r">
+<details class="code-fold"><summary>Code</summary><div class="sourceCode cell-code" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/ChrisyzD/finalproject" class="external-link">finalproject</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va">NHANES</span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="http://r-survey.r-forge.r-project.org/survey/" class="external-link">survey</a></span><span class="op">)</span></span>
@@ -92,7 +92,7 @@
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://tidyr.tidyverse.org" class="external-link">tidyr</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://ggplot2.tidyverse.org" class="external-link">ggplot2</a></span><span class="op">)</span></span>
 <span></span>
-<span><span class="va">raw</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/nhanes_prepare.html">nhanes_prepare</a></span><span class="op">(</span><span class="va">NHANESraw</span><span class="op">)</span></span></code></pre></div>
+<span><span class="va">raw</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/nhanes_prepare.html">nhanes_prepare</a></span><span class="op">(</span><span class="va">NHANESraw</span><span class="op">)</span></span></code></pre></div></details>
 </div>
 <p>The data come from the US National Health and Nutrition Examination Survey (NHANES), run by the CDC National Center for Health Statistics. NHANES selects a probability sample of the civilian non-institutionalised US population, interviews participants at home, and examines them in a mobile examination centre (MEC). I use the copy distributed in the <code>NHANES</code> R package from CRAN (version 2.1.4), which covers the 2009-2010 and 2011-2012 survey cycles. The package was built for teaching and its documentation says it is not suitable for research; the original files are at <a href="https://www.cdc.gov/nchs/nhanes/" class="external-link uri">https://www.cdc.gov/nchs/nhanes/</a>.</p>
 <p>The package contains two data frames.</p>
@@ -103,8 +103,8 @@
 <code>NHANES</code> has 10,000 rows resampled from <code>NHANESraw</code> to undo the oversampling in the survey design, so that it can be treated, for teaching, as a simple random sample of the US population. It has no weights.</li>
 </ul>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>rows <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">NHANES</span><span class="op">)</span>, distinct_participants <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="va">NHANES</span><span class="op">$</span><span class="va">ID</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<details class="code-fold"><summary>Code</summary><div class="sourceCode cell-code" id="cb2"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>rows <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">NHANES</span><span class="op">)</span>, distinct_participants <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="va">NHANES</span><span class="op">$</span><span class="va">ID</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></code></pre></div></details>
 <div class="cell-output cell-output-stdout">
 <pre><code>                 rows distinct_participants
                 10000                  6779 </code></pre>
@@ -172,7 +172,7 @@
 </h2>
 <p>The population is adults aged 20 and over. Age 20 is the cutoff because education and marital status are recorded only from that age.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb4"><pre class="downlit sourceCode r">
+<details class="code-fold"><summary>Code</summary><div class="sourceCode cell-code" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">confounders</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Age"</span>, <span class="st">"Gender"</span>, <span class="st">"Race1"</span>, <span class="st">"Education"</span>, <span class="st">"income"</span>,</span>
 <span>                 <span class="st">"MaritalStatus"</span>, <span class="st">"BMI"</span>, <span class="st">"PhysActive"</span>, <span class="st">"smoking"</span><span class="op">)</span></span>
 <span></span>
@@ -190,7 +190,7 @@
 <span>  <span class="st">"All confounders observed (analysis sample)"</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">raw</span><span class="op">$</span><span class="va">complete</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>Step <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">flow</span><span class="op">)</span>, Participants <span class="op">=</span> <span class="fu">big</span><span class="op">(</span><span class="va">flow</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>             row.names <span class="op">=</span> <span class="cn">FALSE</span>, align <span class="op">=</span> <span class="st">"lr"</span>, caption <span class="op">=</span> <span class="st">"Selection of the analysis sample."</span><span class="op">)</span></span></code></pre></div>
+<span>             row.names <span class="op">=</span> <span class="cn">FALSE</span>, align <span class="op">=</span> <span class="st">"lr"</span>, caption <span class="op">=</span> <span class="st">"Selection of the analysis sample."</span><span class="op">)</span></span></code></pre></div></details>
 <div class="cell-output-display">
 <table class="table caption-top">
 <caption>Selection of the analysis sample.</caption>
@@ -229,18 +229,18 @@
 </div>
 <p>The survey design is declared on all rows and then restricted to the subpopulation. Restricting the data frame first would give wrong standard errors, because the variance calculation needs every sampled unit in each stratum.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb5"><pre class="downlit sourceCode r">
+<details class="code-fold"><summary>Code</summary><div class="sourceCode cell-code" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">design</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/survey/man/svydesign.html" class="external-link">svydesign</a></span><span class="op">(</span>id <span class="op">=</span> <span class="op">~</span><span class="va">SDMVPSU</span>, strata <span class="op">=</span> <span class="op">~</span><span class="va">SDMVSTRA</span>, weights <span class="op">=</span> <span class="op">~</span><span class="va">wt</span>,</span>
 <span>                    nest <span class="op">=</span> <span class="cn">TRUE</span>, data <span class="op">=</span> <span class="va">raw</span><span class="op">)</span></span>
 <span><span class="va">adults</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span><span class="va">design</span>, <span class="va">adult</span><span class="op">)</span></span>
 <span><span class="va">analysis</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span><span class="va">design</span>, <span class="va">complete</span><span class="op">)</span></span>
-<span><span class="va">df_design</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/survey/man/svychisq.html" class="external-link">degf</a></span><span class="op">(</span><span class="va">analysis</span><span class="op">)</span></span></code></pre></div>
+<span><span class="va">df_design</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/survey/man/svychisq.html" class="external-link">degf</a></span><span class="op">(</span><span class="va">analysis</span><span class="op">)</span></span></code></pre></div></details>
 </div>
 <p>The design has 33 degrees of freedom (primary sampling units minus strata). Confidence intervals use a t distribution with that many degrees of freedom.</p>
 <section class="level2"><h3 id="missing-data">Missing data<a class="anchor" aria-label="anchor" href="#missing-data"></a>
 </h3>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb6"><pre class="downlit sourceCode r">
+<details class="code-fold"><summary>Code</summary><div class="sourceCode cell-code" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">adult_rows</span> <span class="op">&lt;-</span> <span class="va">raw</span><span class="op">[</span><span class="va">raw</span><span class="op">$</span><span class="va">adult</span>, <span class="op">]</span></span>
 <span><span class="va">adult_rows</span><span class="op">$</span><span class="va">age_group</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cut.html" class="external-link">cut</a></span><span class="op">(</span><span class="va">adult_rows</span><span class="op">$</span><span class="va">Age</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">19</span>, <span class="fl">39</span>, <span class="fl">59</span>, <span class="fl">80</span><span class="op">)</span>,</span>
 <span>                            labels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"20-39"</span>, <span class="st">"40-59"</span>, <span class="st">"60 and over"</span><span class="op">)</span><span class="op">)</span></span>
@@ -254,7 +254,7 @@
 <span>             Percent <span class="op">=</span> <span class="fu">n1</span><span class="op">(</span><span class="fl">100</span> <span class="op">*</span> <span class="va">miss</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">adult_rows</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>  row.names <span class="op">=</span> <span class="cn">FALSE</span>, align <span class="op">=</span> <span class="st">"lrr"</span>,</span>
 <span>  caption <span class="op">=</span> <span class="st">"Missing values among examined adults aged 20 and over."</span></span>
-<span><span class="op">)</span></span></code></pre></div>
+<span><span class="op">)</span></span></code></pre></div></details>
 <div class="cell-output-display">
 <table class="table caption-top">
 <caption>Missing values among examined adults aged 20 and over.</caption>
@@ -304,7 +304,7 @@
 </div>
 </div>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb7"><pre class="downlit sourceCode r">
+<details class="code-fold"><summary>Code</summary><div class="sourceCode cell-code" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">missing_by</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">group</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">adult_rows</span> <span class="op">|&gt;</span></span>
 <span>    <span class="fu"><a href="https://dplyr.tidyverse.org/reference/group_by.html" class="external-link">group_by</a></span><span class="op">(</span>Characteristic <span class="op">=</span> <span class="va">group</span>, Level <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">as.character</a></span><span class="op">(</span><span class="va">.data</span><span class="op">[[</span><span class="va">group</span><span class="op">]</span><span class="op">]</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -314,7 +314,7 @@
 <span>              .groups <span class="op">=</span> <span class="st">"drop"</span><span class="op">)</span></span>
 <span><span class="op">}</span></span>
 <span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"age_group"</span>, <span class="st">"Gender"</span>, <span class="st">"Race1"</span><span class="op">)</span>, <span class="va">missing_by</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span>digits <span class="op">=</span> <span class="fl">1</span>, caption <span class="op">=</span> <span class="st">"Unweighted proportion missing, by age, sex and race."</span><span class="op">)</span></span></code></pre></div>
+<span>  <span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span>digits <span class="op">=</span> <span class="fl">1</span>, caption <span class="op">=</span> <span class="st">"Unweighted proportion missing, by age, sex and race."</span><span class="op">)</span></span></code></pre></div></details>
 <div class="cell-output-display">
 <table class="table caption-top">
 <caption>Unweighted proportion missing, by age, sex and race.</caption>
@@ -412,7 +412,7 @@
 </h2>
 <p>All estimates in this section are weighted and refer to US adults aged 20 and over in 2009-2012.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb8"><pre class="downlit sourceCode r">
+<details class="code-fold"><summary>Code</summary><div class="sourceCode cell-code" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">with_outcome</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span><span class="va">design</span>, <span class="va">has_exposure</span><span class="op">)</span></span>
 <span><span class="va">with_outcome</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/update.html" class="external-link">update</a></span><span class="op">(</span><span class="va">with_outcome</span>,</span>
 <span>                       hours <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">pmin</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">pmax</a></span><span class="op">(</span><span class="va">SleepHrsNight</span>, <span class="fl">3</span><span class="op">)</span>, <span class="fl">11</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
@@ -434,7 +434,7 @@
 <span>                      ymax <span class="op">=</span> <span class="fl">100</span> <span class="op">*</span> <span class="op">(</span><span class="va">est</span> <span class="op">+</span> <span class="fl">1.96</span> <span class="op">*</span> <span class="va">se</span><span class="op">)</span><span class="op">)</span>, size <span class="op">=</span> <span class="fl">0.3</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/facet_wrap.html" class="external-link">facet_wrap</a></span><span class="op">(</span><span class="op">~</span><span class="va">panel</span>, scales <span class="op">=</span> <span class="st">"free_y"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>x <span class="op">=</span> <span class="st">"Usual hours of sleep on a weeknight"</span>, y <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggtheme.html" class="external-link">theme_minimal</a></span><span class="op">(</span>base_size <span class="op">=</span> <span class="fl">11</span><span class="op">)</span></span></code></pre></div>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggtheme.html" class="external-link">theme_minimal</a></span><span class="op">(</span>base_size <span class="op">=</span> <span class="fl">11</span><span class="op">)</span></span></code></pre></div></details>
 <div class="cell-output-display">
 <div id="fig-sleep" class="quarto-float quarto-figure quarto-figure-center">
 <figure class="quarto-float quarto-float-fig"><div aria-describedby="fig-sleep-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
@@ -448,7 +448,7 @@ Figure 1: Weighted distribution of usual sleep duration (left) and weighted per
 </div>
 <p>Mean sleep duration was 6.89 hours. 36.6% of adults reported under 7 hours and 6.9% reported 9 hours or more. 22.2% reported feeling down, depressed or hopeless on several or more days, and 6.2% on most days. The right panel shows the U shape reported in the literature: depressed mood is least common at 7 to 8 hours and more common in both directions, most of all among the few people sleeping 4 hours or less.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb9"><pre class="downlit sourceCode r">
+<details class="code-fold"><summary>Code</summary><div class="sourceCode cell-code" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Weighted mean (numeric) or percentage (factor level) within each sleep group</span></span>
 <span><span class="va">describe</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">variable</span>, <span class="va">design</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">f</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/formula.html" class="external-link">as.formula</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"~"</span>, <span class="va">variable</span><span class="op">)</span><span class="op">)</span></span>
@@ -471,7 +471,7 @@ Figure 1: Weighted distribution of usual sleep duration (left) and weighted per
 <span><span class="va">sizes</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="va">analysis</span><span class="op">$</span><span class="va">variables</span><span class="op">$</span><span class="va">sleep_cat</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">table_one</span><span class="op">)</span><span class="op">[</span><span class="op">-</span><span class="fl">1</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"%s (n = %s)"</span>, <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">sizes</span><span class="op">)</span>, <span class="fu">big</span><span class="op">(</span><span class="va">sizes</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="va">table_one</span>, digits <span class="op">=</span> <span class="fl">1</span>,</span>
-<span>             caption <span class="op">=</span> <span class="st">"Weighted characteristics of the analysis sample by sleep duration. n is the unweighted number of participants."</span><span class="op">)</span></span></code></pre></div>
+<span>             caption <span class="op">=</span> <span class="st">"Weighted characteristics of the analysis sample by sleep duration. n is the unweighted number of participants."</span><span class="op">)</span></span></code></pre></div></details>
 <div id="tbl-characteristics" class="cell quarto-float quarto-figure quarto-figure-center">
 <figure class="quarto-float quarto-float-tbl"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-characteristics-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Table 1: Weighted characteristics of the analysis sample by sleep duration. n is the unweighted number of participants.
@@ -708,7 +708,7 @@ Table 1: Weighted characteristics of the analysis sample by sleep duration. n i
 <section class="level2"><h3 id="primary-analysis-any-depressed-days-by-sleep-category">Primary analysis: any depressed days by sleep category<a class="anchor" aria-label="anchor" href="#primary-analysis-any-depressed-days-by-sleep-category"></a>
 </h3>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb10"><pre class="downlit sourceCode r">
+<details class="code-fold"><summary>Code</summary><div class="sourceCode cell-code" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">logit</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">terms</span>, <span class="va">design</span>, <span class="va">outcome</span> <span class="op">=</span> <span class="st">"any_dep"</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/pkg/survey/man/svyglm.html" class="external-link">svyglm</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/delete.response.html" class="external-link">reformulate</a></span><span class="op">(</span><span class="va">terms</span>, <span class="va">outcome</span><span class="op">)</span>, design <span class="op">=</span> <span class="va">design</span>, family <span class="op">=</span> <span class="va">quasibinomial</span><span class="op">)</span></span>
 <span><span class="op">}</span></span>
@@ -733,7 +733,7 @@ Table 1: Weighted characteristics of the analysis sample by sleep duration. n i
 <span><span class="va">fit_crude</span> <span class="op">&lt;-</span> <span class="fu">logit</span><span class="op">(</span><span class="st">"sleep_cat"</span>, <span class="va">analysis</span><span class="op">)</span></span>
 <span><span class="va">fit_main</span> <span class="op">&lt;-</span> <span class="fu">logit</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"sleep_cat"</span>, <span class="va">confounders</span><span class="op">)</span>, <span class="va">analysis</span><span class="op">)</span></span>
 <span><span class="va">main_tab</span> <span class="op">&lt;-</span> <span class="fu">sleep_or</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="st">"Unadjusted"</span> <span class="op">=</span> <span class="va">fit_crude</span>, <span class="st">"Adjusted (primary)"</span> <span class="op">=</span> <span class="va">fit_main</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="fu">show_or</span><span class="op">(</span><span class="va">main_tab</span>, <span class="st">"Survey-weighted logistic regression of any depressed days on sleep category."</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu">show_or</span><span class="op">(</span><span class="va">main_tab</span>, <span class="st">"Survey-weighted logistic regression of any depressed days on sleep category."</span><span class="op">)</span></span></code></pre></div></details>
 <div class="cell-output-display">
 <table class="table caption-top" style="width:100%;">
 <caption>Survey-weighted logistic regression of any depressed days on sleep category.</caption>
@@ -787,12 +787,12 @@ Table 1: Weighted characteristics of the analysis sample by sleep duration. n i
 <p>17.8% of adults sleeping 7 to 8 hours reported any depressed days, against 28.3% of those sleeping under 7 hours and 26.0% of those sleeping 9 hours or more.</p>
 <p>After adjustment for age, sex, race, education, income, marital status, BMI, physical activity and smoking, the odds of reporting any depressed days were 1.55 times as high for short sleepers as for the reference group (95% CI 1.35 to 1.79). For long sleepers the odds ratio was 1.32 (95% CI 0.97 to 1.79). Adjustment moved both odds ratios toward 1, from 1.79 and 1.59. The association with short sleep is clearly present after adjustment. The estimate for long sleep is in the same direction, and its interval includes 1: only 6.9% of adults are long sleepers, so it is estimated with less precision.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb11"><pre class="downlit sourceCode r">
+<details class="code-fold"><summary>Code</summary><div class="sourceCode cell-code" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/coef_table.html">coef_table</a></span><span class="op">(</span><span class="va">fit_main</span>, exponentiate <span class="op">=</span> <span class="cn">TRUE</span>, df <span class="op">=</span> <span class="va">df_design</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">term</span> <span class="op">!=</span> <span class="st">"(Intercept)"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>`95% CI` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"%.2f to %.2f"</span>, <span class="va">lower</span>, <span class="va">upper</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span>Term <span class="op">=</span> <span class="va">term</span>, `Odds ratio` <span class="op">=</span> <span class="va">estimate</span>, <span class="va">`95% CI`</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span>digits <span class="op">=</span> <span class="fl">2</span>, caption <span class="op">=</span> <span class="st">"All coefficients of the primary model. Reference levels: 7-8 h, female, Black, 8th grade, income under $25k, divorced, not physically active, never smoker."</span><span class="op">)</span></span></code></pre></div>
+<span>  <span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span>digits <span class="op">=</span> <span class="fl">2</span>, caption <span class="op">=</span> <span class="st">"All coefficients of the primary model. Reference levels: 7-8 h, female, Black, 8th grade, income under $25k, divorced, not physically active, never smoker."</span><span class="op">)</span></span></code></pre></div></details>
 <div id="tbl-full" class="cell quarto-float quarto-figure quarto-figure-center">
 <figure class="quarto-float quarto-float-tbl"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-full-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Table 2: All coefficients of the primary model. Reference levels: 7-8 h, female, Black, 8th grade, income under $25k, divorced, not physically active, never smoker.
@@ -936,7 +936,7 @@ Table 2: All coefficients of the primary model. Reference levels: 7-8 h, female
 </section><section class="level2"><h3 id="shape-of-the-relation">Shape of the relation<a class="anchor" aria-label="anchor" href="#shape-of-the-relation"></a>
 </h3>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb12"><pre class="downlit sourceCode r">
+<details class="code-fold"><summary>Code</summary><div class="sourceCode cell-code" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fit_spline</span> <span class="op">&lt;-</span> <span class="fu">logit</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"ns(SleepHrsNight, 3)"</span>, <span class="va">confounders</span><span class="op">)</span>, <span class="va">analysis</span><span class="op">)</span></span>
 <span><span class="va">fit_linear</span> <span class="op">&lt;-</span> <span class="fu">logit</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"SleepHrsNight"</span>, <span class="va">confounders</span><span class="op">)</span>, <span class="va">analysis</span><span class="op">)</span></span>
 <span></span>
@@ -960,7 +960,7 @@ Table 2: All coefficients of the primary model. Reference levels: 7-8 h, female
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_continuous.html" class="external-link">scale_x_continuous</a></span><span class="op">(</span>breaks <span class="op">=</span> <span class="fl">4</span><span class="op">:</span><span class="fl">10</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>x <span class="op">=</span> <span class="st">"Usual hours of sleep on a weeknight"</span>,</span>
 <span>       y <span class="op">=</span> <span class="st">"Any depressed days (%)"</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggtheme.html" class="external-link">theme_minimal</a></span><span class="op">(</span>base_size <span class="op">=</span> <span class="fl">11</span><span class="op">)</span></span></code></pre></div>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggtheme.html" class="external-link">theme_minimal</a></span><span class="op">(</span>base_size <span class="op">=</span> <span class="fl">11</span><span class="op">)</span></span></code></pre></div></details>
 <div class="cell-output-display">
 <div id="fig-spline" class="quarto-float quarto-figure quarto-figure-center">
 <figure class="quarto-float quarto-float-fig"><div aria-describedby="fig-spline-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
@@ -976,7 +976,7 @@ Figure 2: Adjusted probability of reporting any depressed days by usual sleep d
 </section><section class="level2"><h3 id="secondary-analyses">Secondary analyses<a class="anchor" aria-label="anchor" href="#secondary-analyses"></a>
 </h3>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb13"><pre class="downlit sourceCode r">
+<details class="code-fold"><summary>Code</summary><div class="sourceCode cell-code" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fit_ordinal</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/survey/man/svyolr.html" class="external-link">svyolr</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/delete.response.html" class="external-link">reformulate</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"sleep_cat"</span>, <span class="va">confounders</span><span class="op">)</span>, <span class="st">"Depressed"</span><span class="op">)</span>,</span>
 <span>                      design <span class="op">=</span> <span class="va">analysis</span><span class="op">)</span></span>
 <span><span class="va">fit_trouble</span> <span class="op">&lt;-</span> <span class="fu">logit</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"sleep_cat"</span>, <span class="st">"SleepTrouble"</span>, <span class="va">confounders</span><span class="op">)</span>, <span class="va">analysis</span><span class="op">)</span></span>
@@ -992,7 +992,7 @@ Figure 2: Adjusted probability of reporting any depressed days by usual sleep d
 <span>       <span class="st">"Adding sleep trouble"</span> <span class="op">=</span> <span class="va">fit_trouble</span><span class="op">)</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/stats/setNames.html" class="external-link">setNames</a></span><span class="op">(</span><span class="va">by_sex</span>, <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">by_sex</span><span class="op">)</span>, <span class="st">"only"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="fu">show_or</span><span class="op">(</span><span class="va">secondary_tab</span>, <span class="st">"Secondary analyses. All models are adjusted for the confounders of the primary model."</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu">show_or</span><span class="op">(</span><span class="va">secondary_tab</span>, <span class="st">"Secondary analyses. All models are adjusted for the confounders of the primary model."</span><span class="op">)</span></span></code></pre></div></details>
 <div class="cell-output-display">
 <table class="table caption-top">
 <caption>Secondary analyses. All models are adjusted for the confounders of the primary model.</caption>
@@ -1084,7 +1084,7 @@ Figure 2: Adjusted probability of reporting any depressed days by usual sleep d
 </section><section class="level2"><h3 id="multiple-imputation">Multiple imputation<a class="anchor" aria-label="anchor" href="#multiple-imputation"></a>
 </h3>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb14"><pre class="downlit sourceCode r">
+<details class="code-fold"><summary>Code</summary><div class="sourceCode cell-code" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/amices/mice" class="external-link">mice</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va">mitools</span><span class="op">)</span></span>
 <span></span>
@@ -1111,7 +1111,7 @@ Figure 2: Adjusted probability of reporting any depressed days by usual sleep d
 <span>                        <span class="st">"Multiple imputation"</span> <span class="op">=</span> <span class="va">pooled</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">mi_tab</span><span class="op">$</span><span class="va">Model</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"%s (n = %s)"</span>, <span class="va">mi_tab</span><span class="op">$</span><span class="va">Model</span>,</span>
 <span>                        <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu">big</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">raw</span><span class="op">$</span><span class="va">complete</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">raw</span><span class="op">$</span><span class="va">adult</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>, each <span class="op">=</span> <span class="fl">2</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="fu">show_or</span><span class="op">(</span><span class="va">mi_tab</span>, <span class="st">"Primary model on complete cases and after multiple imputation."</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu">show_or</span><span class="op">(</span><span class="va">mi_tab</span>, <span class="st">"Primary model on complete cases and after multiple imputation."</span><span class="op">)</span></span></code></pre></div></details>
 <div class="cell-output-display">
 <table class="table caption-top">
 <caption>Primary model on complete cases and after multiple imputation.</caption>
@@ -1166,7 +1166,7 @@ Figure 2: Adjusted probability of reporting any depressed days by usual sleep d
 </section><section class="level2"><h3 id="comparison-with-the-resampled-nhanes-data-frame">Comparison with the resampled <code>NHANES</code> data frame<a class="anchor" aria-label="anchor" href="#comparison-with-the-resampled-nhanes-data-frame"></a>
 </h3>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb15"><pre class="downlit sourceCode r">
+<details class="code-fold"><summary>Code</summary><div class="sourceCode cell-code" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">resampled</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span><span class="fu"><a href="../reference/nhanes_prepare.html">nhanes_prepare</a></span><span class="op">(</span><span class="va">NHANES</span><span class="op">)</span>, <span class="va">Age</span> <span class="op">&gt;=</span> <span class="fl">20</span><span class="op">)</span></span>
 <span><span class="va">fit_resampled</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/glm.html" class="external-link">glm</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/delete.response.html" class="external-link">reformulate</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"sleep_cat"</span>, <span class="va">confounders</span><span class="op">)</span>, <span class="st">"any_dep"</span><span class="op">)</span>,</span>
 <span>                     data <span class="op">=</span> <span class="va">resampled</span>, family <span class="op">=</span> <span class="va">binomial</span><span class="op">)</span></span>
@@ -1184,7 +1184,7 @@ Figure 2: Adjusted probability of reporting any depressed days by usual sleep d
 <span>         `95% CI` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"%.2f to %.2f"</span>, <span class="va">lower</span>, <span class="va">upper</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">Model</span>, <span class="va">Comparison</span>, `Odds ratio` <span class="op">=</span> <span class="va">estimate</span>, <span class="va">`95% CI`</span>,</span>
 <span>         <span class="va">`Width of CI on log scale`</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span>digits <span class="op">=</span> <span class="fl">2</span>, caption <span class="op">=</span> <span class="st">"The primary model fitted to the two data frames."</span><span class="op">)</span></span></code></pre></div>
+<span>  <span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span>digits <span class="op">=</span> <span class="fl">2</span>, caption <span class="op">=</span> <span class="st">"The primary model fitted to the two data frames."</span><span class="op">)</span></span></code></pre></div></details>
 <div class="cell-output-display">
 <table class="table caption-top">
 <caption>The primary model fitted to the two data frames.</caption>
@@ -1265,6 +1265,7 @@ Figure 2: Adjusted probability of reporting any depressed days by usual sleep d
 <strong>Where AI was used:</strong> The AI wrote the helper functions (<code><a href="../reference/sleep_category.html">sleep_category()</a></code>, <code><a href="../reference/nhanes_prepare.html">nhanes_prepare()</a></code>, <code><a href="../reference/coef_table.html">coef_table()</a></code>), their tests, the analysis code in this vignette and the first draft of the text. It also pointed out that <code>NHANES</code> contains repeated participants and proposed using <code>NHANESraw</code> with the survey design as the primary analysis.</li>
 <li>
 <strong>What I did:</strong> I chose the question, variables and confounders in the proposal, and approved the change of primary data.</li>
+<li><strong>Final site polish:</strong> ChatGPT helped summarize the existing findings for the abstract and make the code easier to navigate. It did not change the analyses or results during this pass.</li>
 </ul></section><section class="section level2"><h2 class="unnumbered" id="references">References<a class="anchor" aria-label="anchor" href="#references"></a>
 </h2>
 <div id="refs" class="references csl-bib-body hanging-indent" role="list">
